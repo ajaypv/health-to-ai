@@ -4,6 +4,8 @@ import { DAY, DEMO, dayKey, errText, num, pool, prettify, startOfDay } from '../
 import { demoHealth } from './demo';
 import { METRICS } from './metrics';
 import type { Metric } from './metrics';
+import { readStress } from './stress';
+import type { StressData } from './stress';
 import type { MetricResult, SleepSession } from './types';
 
 export const Health = (DEMO ? demoHealth : NativeHealth) as typeof NativeHealth;
@@ -104,6 +106,8 @@ export interface AppData {
   byId: Map<HealthDataType, MetricResult>;
   sleep: SleepSession[];
   workouts: Workout[];
+  /** Estimated body stress, or null when there is no heart rate to work from. */
+  stress: StressData | null;
   empty: string[];
   denied: string[];
   problems: string[];
@@ -137,8 +141,18 @@ export async function fetchAll(allowed: Set<HealthDataType>, days: number): Prom
     try { workouts = await readWorkouts(from, now); } catch (e) { problems.push(`Workouts: ${errText(e)}`); }
   }
 
+  // The stress estimate needs heart rate; steps (to tell when you were still) and sleep make it better.
+  let stress: StressData | null = null;
+  if (allowed.has('heartRate')) {
+    try {
+      const rest = results.find((r) => r.id === 'restingHeartRate');
+      stress = await readStress(from, now, sleep, rest?.avg ?? rest?.latest?.value);
+    } catch (e) { problems.push(`Stress estimate: ${errText(e)}`); }
+  }
+
   const withData = results.filter(hasData);
   return {
+    stress,
     now,
     days,
     results,

@@ -54,4 +54,16 @@ export interface ExportData {
   workouts: Workout[];
   places?: PlacesExport;
   food?: FoodExport;
+  stress?: StressExport;
+}
+
+/** The app's own estimate, not a device score. */
+export interface StressExport {
+  note: string;
+  baselineBpm: number;
+  levels: string;
+  now?: { score: number; at: string };
+  todayAverage?: number;
+  byDay: { date: string; score: number }[];
+  byHourToday: { hour: number; score: number }[];
 }

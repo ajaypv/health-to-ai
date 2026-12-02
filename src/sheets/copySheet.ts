@@ -3,7 +3,7 @@ import { Share } from '@capacitor/share';
 import { haptics } from '../core/haptics';
 import { app } from '../core/store';
 import { toast } from '../core/ui';
-import { $, DEMO, NATIVE, errText } from '../core/util';
+import { $, DEMO, NATIVE, dayKey, errText } from '../core/util';
 import type { AppData } from '../data/health';
 import { approxTokens, buildExport } from '../data/export';
 import type { ExportFormat } from '../data/export';
@@ -12,7 +12,18 @@ import { foodExport } from '../screens/foodView';
 import { placesExport } from '../screens/placesView';
 
 export function makeExport(d: AppData): ExportData {
-  return { source: 'Android Health Connect', generatedAt: d.now.toISOString(), rangeDays: d.days, metrics: d.results, sleep: d.sleep, workouts: d.workouts, places: placesExport(), food: foodExport() };
+  const s = d.stress;
+  const today = dayKey(d.now);
+  const stress = s && {
+    note: 'Estimated by the app from heart rate compared with resting heart rate, in hours when awake and still. Not a device stress score and not a medical measure.',
+    baselineBpm: s.baseline,
+    levels: '0-29 relaxed, 30-54 normal, 55-74 raised, 75-100 high',
+    now: s.now ?? undefined,
+    todayAverage: s.today ?? undefined,
+    byDay: s.days.map((x) => ({ date: x.date, score: x.score })),
+    byHourToday: s.hours.filter((h) => h.score !== null && dayKey(h.start) === today).map((h) => ({ hour: new Date(h.start).getHours(), score: h.score as number })),
+  };
+  return { source: 'Android Health Connect', generatedAt: d.now.toISOString(), rangeDays: d.days, metrics: d.results, sleep: d.sleep, workouts: d.workouts, places: placesExport(), food: foodExport(), stress: stress ?? undefined };
 }
 
 const sheet = $<HTMLDialogElement>('sheet');

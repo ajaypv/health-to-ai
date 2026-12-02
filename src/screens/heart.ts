@@ -2,6 +2,7 @@ import { el } from '../core/util';
 import type { AppData } from '../data/health';
 import { METRICS } from '../data/metrics';
 import { accessCard, metricCard, note, section } from '../ui/components';
+import { stressCard } from '../ui/stress';
 
 const metricById = new Map(METRICS.map((m) => [m.id, m]));
 
@@ -15,7 +16,9 @@ export function renderHeart(d: AppData): Node[] {
       : 'Allowed, but no heart data in this range. Make sure your watch app is writing heart rate to Health Connect, or try 7 or 30 days.')];
   }
   const grid = el('div', 'grid');
+  const stress = stressCard(d);
+  if (stress) grid.append(stress);
   for (const r of rs) grid.append(metricCard(r, metricById.get(r.id)!, d.days, d.now));
-  grid.append(note('Stress scores from Samsung Health, Fitbit or Garmin are not available: Health Connect has no stress type. HRV and resting heart rate are the closest signals.'));
+  grid.append(note('The stress score in Samsung Health, Fitbit or Garmin is kept inside their own app: Health Connect has no stress type, so no other app can read it. The estimate above is worked out here from your heart rate.'));
   return [section('heart', 'Heart & stress', grid)];
 }

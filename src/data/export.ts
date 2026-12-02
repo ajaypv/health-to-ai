@@ -80,6 +80,16 @@ function summary(data: ExportData): string {
     out.push('', `## ${g}`, ...rs.map((r) => metricLine(r, data.rangeDays)));
   }
 
+  const st = data.stress;
+  if (st) {
+    out.push('', '## Estimated body stress (worked out by the app, not a device score)');
+    out.push(`- ${st.note} Baseline: resting heart rate ${st.baselineBpm} bpm. Scale: ${st.levels}.`);
+    if (st.now) out.push(`- Latest scored hour: ${st.now.score}/100 (${when(st.now.at)})`);
+    if (st.todayAverage !== undefined) out.push(`- Today so far, average: ${st.todayAverage}/100`);
+    if (st.byHourToday.length) out.push(`- By hour today: ${st.byHourToday.map((h) => `${pad(h.hour)}h ${h.score}`).join(', ')}`);
+    if (data.rangeDays > 1 && st.byDay.length) out.push(`- By day: ${st.byDay.map((d) => `${keyLabel(d.date)} ${d.score}`).join(', ')}`);
+  }
+
   if (data.sleep.length) {
     out.push('', '## Sleep');
     for (const s of data.sleep.slice(0, 14)) {
@@ -126,7 +136,7 @@ function summary(data: ExportData): string {
   const empty = data.metrics.filter((r) => !hasData(r)).map((r) => r.label);
   out.push('', '## Notes');
   if (empty.length) out.push(`- No data in this range: ${empty.join(', ')}.`);
-  out.push('- Health Connect has no stress score. HRV and resting heart rate are the closest signals.');
+  out.push('- Health Connect has no stress score (Samsung Health keeps its own score private), so the stress figures above are an estimate.');
   return out.join('\n');
 }
 

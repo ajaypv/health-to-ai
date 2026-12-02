@@ -57,6 +57,15 @@ export const demoHealth: Pick<Api, 'isAvailable' | 'checkAuthorization' | 'reque
     const aggs = Array.isArray(o.aggregation) ? o.aggregation : [o.aggregation ?? 'sum'];
 
     if (o.bucket === 'hour') {
+      if (o.dataType === 'steps') {
+        let s = new Date(start.getFullYear(), start.getMonth(), start.getDate(), start.getHours());
+        for (; s < end; s = new Date(+s + HOUR)) {
+          const h = s.getHours();
+          const n = h >= 8 && h <= 20 && rand(+s / HOUR + 3) > 0.45 ? Math.round(between(+s / HOUR, 300, 1400)) : Math.round(between(+s / HOUR, 0, 120));
+          out.push({ startDate: iso(s), endDate: iso(+s + HOUR), value: n, values: { sum: n }, unit: 'count' });
+        }
+        return { samples: out };
+      }
       let t = new Date(start.getFullYear(), start.getMonth(), start.getDate(), start.getHours());
       for (; t < end; t = new Date(+t + HOUR)) {
         const h = t.getHours();

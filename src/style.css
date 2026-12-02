@@ -285,3 +285,18 @@ body[data-tab='more'] #rangeWrap { display: none !important; }
 .note.access .sheet-actions { flex-wrap: wrap; }
 .note.access .primary, .note.access .secondary { flex: 1 1 140px; width: auto; min-height: 48px; font-size: 0.9rem; padding: 0 14px; }
 .group .note.access { margin-top: 0; }
+
+/* ---------- estimated stress ---------- */
+:root { --lv-0: var(--nutrition); --lv-1: var(--body); --lv-2: var(--activity); --lv-3: var(--heart); }
+[data-g='stress'] { --c: var(--sleep); }
+.sbars { height: 56px; }
+.sbars i.lv-0 { background: var(--lv-0); }
+.sbars i.lv-1 { background: var(--lv-1); }
+.sbars i.lv-2 { background: var(--lv-2); }
+.sbars i.lv-3 { background: var(--lv-3); }
+.sbars i.empty { background: var(--line); }
+.sbars i.asleep { background: color-mix(in srgb, var(--sleep) 35%, transparent); }
+.slegend span::before { background: var(--k); }
+.slegend .lv-0 { --k: var(--lv-0); } .slegend .lv-1 { --k: var(--lv-1); } .slegend .lv-2 { --k: var(--lv-2); } .slegend .lv-3 { --k: var(--lv-3); }
+.lv-text-0 { color: var(--lv-0); } .lv-text-1 { color: var(--lv-1); } .lv-text-2 { color: var(--lv-2); } .lv-text-3 { color: var(--lv-3); }
+.card.stress .value small { color: var(--muted); }

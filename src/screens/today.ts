@@ -4,6 +4,7 @@ import type { AppData } from '../data/health';
 import { METRICS, fmtMinutes } from '../data/metrics';
 import { lastSleepCard, linkTo, metricCard, note, section } from '../ui/components';
 import { icon } from '../ui/icons';
+import { stressCard } from '../ui/stress';
 import { foodMini } from './foodView';
 import { placesMini } from './placesView';
 
@@ -46,6 +47,8 @@ export function renderToday(d: AppData): Node[] {
   const grid = el('div', 'grid');
   const sleep = lastSleepCard(d.sleep, true);
   if (sleep) { sleep.dataset.g = 'sleep'; grid.append(linkTo(sleep, 'sleep', 'Sleep details')); }
+  const stress = stressCard(d, true);
+  if (stress) grid.append(linkTo(stress, 'heart', 'Estimated body stress, open Heart'));
   for (const id of HIGHLIGHTS) {
     const r = d.byId.get(id);
     if (r) grid.append(linkTo(metricCard(r, metricById.get(id)!, d.days, d.now), 'heart', `${r.label}, open Heart`));

@@ -18,6 +18,16 @@ until you paste it somewhere.
    - Optionally start with a ready-made question ("act as a careful health coach..."). The text is editable.
 4. Tap **Copy** and paste into your AI app, or tap **Share** to send it straight to an installed AI app.
 
+## Body stress (estimated)
+
+The **Heart** tab, and a card on **Today**, show an estimate of body stress from 0 to 100 (Relaxed, Normal, Raised, High).
+It is worked out on the phone: your heart rate in each hour compared with your resting heart rate, counting only hours
+when you were awake and mostly still (under 250 steps). Hours asleep or moving about are left out. It is included in
+**Copy for AI**, labelled as an estimate.
+
+It is **not** the stress score from Samsung Health, Fitbit or Garmin. Those apps keep that score to themselves:
+Health Connect has no stress type and Samsung's developer SDK does not offer it either, so no other app can read it.
+
 ## Places (where you spend your time)
 
 Find this under the **More** tab.
@@ -90,8 +100,8 @@ first-run Connect screen). Demo mode only works in a normal browser, never in th
 ## Notes
 
 - Uses the free, open-source (MPL-2.0) [`@capgo/capacitor-health`](https://github.com/Cap-go/capacitor-health) plugin.
-- Health Connect has no stress-score type, so stress scores from Samsung Health, Fitbit or Garmin are not
-  available to any app. The app includes HRV and resting heart rate, the closest signals.
+- Health Connect has no stress-score type, so stress scores from Samsung Health, Fitbit or Garmin are not available to any
+  app. The app estimates stress itself from heart rate (see Body stress above).
 - By default Health Connect only returns the last 30 days. Older data needs `READ_HEALTH_DATA_HISTORY`.
 - `public/privacypolicy.html` is shown when the permission rationale is opened. Replace it with a real policy
   and change `appId` in `capacitor.config.ts` before any Play Store release.
