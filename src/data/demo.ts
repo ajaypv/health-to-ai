@@ -130,6 +130,17 @@ export const demoHealth: Pick<Api, 'isAvailable' | 'checkAuthorization' | 'reque
       samples.push({ ...base, dataType: 'bloodPressure', value: 118, unit: 'mmHg', startDate: iso(now.getTime() - 2 * DAY), endDate: iso(now.getTime() - 2 * DAY), systolic: 118, diastolic: 76 });
       return { samples };
     }
+    if (o.dataType === 'oxygenSaturation') {
+      // A reading every 30 minutes, a little lower overnight.
+      const first = Math.max(start, now.getTime() - 30 * DAY);
+      for (let t = Math.ceil(first / (30 * 60_000)) * 30 * 60_000; t < now.getTime() - 20 * 60_000; t += 30 * 60_000) {
+        const h = new Date(t).getHours();
+        const night = h < 7 || h >= 23;
+        const v = Math.round(between(t / 60_000, night ? 91.5 : 95.5, 99.4));
+        samples.push({ ...base, dataType: 'oxygenSaturation', value: v, unit: 'percent', startDate: iso(t), endDate: iso(t), deviceType: 'watch' });
+      }
+      return { samples };
+    }
     const u = units[o.dataType];
     if (!u) return { samples }; // e.g. cycling, glucose, basal temperature: "no data"
 

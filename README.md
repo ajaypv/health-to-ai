@@ -28,6 +28,12 @@ when you were awake and mostly still (under 250 steps). Hours asleep or moving a
 It is **not** the stress score from Samsung Health, Fitbit or Garmin. Those apps keep that score to themselves:
 Health Connect has no stress type and Samsung's developer SDK does not offer it either, so no other app can read it.
 
+## Blood oxygen (SpO2)
+
+The **Heart** tab shows your latest reading, the average and lowest, the lowest reading while you slept, and a chart
+(lowest reading in each hour today, or each day for 7 and 30 days). It is in **Copy for AI** too. Readings come from
+your watch through Health Connect and can be off if the watch was loose. This is not a medical measure.
+
 ## Places (where you spend your time)
 
 Find this under the **More** tab.

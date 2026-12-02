@@ -55,6 +55,16 @@ export interface ExportData {
   places?: PlacesExport;
   food?: FoodExport;
   stress?: StressExport;
+  spo2?: Spo2Export;
+}
+
+export interface Spo2Export {
+  latest: { percent: number; at: string };
+  average: number;
+  lowest: { percent: number; at: string };
+  asleep?: { from: string; to: string; lowest: number; average: number; readings: number };
+  byDay: { date: string; lowest: number; average: number }[];
+  byHourToday: { hour: number; lowest: number }[];
 }
 
 /** The app's own estimate, not a device score. */

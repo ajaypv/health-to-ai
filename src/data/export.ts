@@ -90,6 +90,15 @@ function summary(data: ExportData): string {
     if (data.rangeDays > 1 && st.byDay.length) out.push(`- By day: ${st.byDay.map((d) => `${keyLabel(d.date)} ${d.score}`).join(', ')}`);
   }
 
+  const ox = data.spo2;
+  if (ox) {
+    out.push('', '## Blood oxygen (SpO2, from the watch)');
+    out.push(`- Latest ${ox.latest.percent}% (${when(ox.latest.at)}) · average ${ox.average}% · lowest ${ox.lowest.percent}% (${when(ox.lowest.at)})`);
+    if (ox.asleep) out.push(`- While asleep (${when(ox.asleep.from)} to ${clock(ox.asleep.to)}): lowest ${ox.asleep.lowest}%, average ${ox.asleep.average}%, ${ox.asleep.readings} readings`);
+    if (ox.byHourToday.length) out.push(`- Lowest by hour today: ${ox.byHourToday.map((h) => `${pad(h.hour)}h ${h.lowest}%`).join(', ')}`);
+    if (data.rangeDays > 1 && ox.byDay.length) out.push(`- By day (lowest / average): ${ox.byDay.map((d) => `${keyLabel(d.date)} ${d.lowest}% / ${d.average}%`).join(', ')}`);
+  }
+
   if (data.sleep.length) {
     out.push('', '## Sleep');
     for (const s of data.sleep.slice(0, 14)) {

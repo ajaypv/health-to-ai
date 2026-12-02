@@ -4,6 +4,8 @@ import { DAY, DEMO, dayKey, errText, num, pool, prettify, startOfDay } from '../
 import { demoHealth } from './demo';
 import { METRICS } from './metrics';
 import type { Metric } from './metrics';
+import { readSpo2 } from './spo2';
+import type { Spo2Data } from './spo2';
 import { readStress } from './stress';
 import type { StressData } from './stress';
 import type { MetricResult, SleepSession } from './types';
@@ -108,6 +110,8 @@ export interface AppData {
   workouts: Workout[];
   /** Estimated body stress, or null when there is no heart rate to work from. */
   stress: StressData | null;
+  /** Blood oxygen by hour, by day and while asleep, or null when there are no readings. */
+  spo2: Spo2Data | null;
   empty: string[];
   denied: string[];
   problems: string[];
@@ -150,9 +154,16 @@ export async function fetchAll(allowed: Set<HealthDataType>, days: number): Prom
     } catch (e) { problems.push(`Stress estimate: ${errText(e)}`); }
   }
 
+  // Reaches back far enough to include last night's sleep, even on the Today range.
+  let spo2: Spo2Data | null = null;
+  if (allowed.has('oxygenSaturation')) {
+    try { spo2 = await readSpo2(sleepFrom, now, sleep); } catch (e) { problems.push(`Blood oxygen detail: ${errText(e)}`); }
+  }
+
   const withData = results.filter(hasData);
   return {
     stress,
+    spo2,
     now,
     days,
     results,

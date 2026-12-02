@@ -23,7 +23,17 @@ export function makeExport(d: AppData): ExportData {
     byDay: s.days.map((x) => ({ date: x.date, score: x.score })),
     byHourToday: s.hours.filter((h) => h.score !== null && dayKey(h.start) === today).map((h) => ({ hour: new Date(h.start).getHours(), score: h.score as number })),
   };
-  return { source: 'Android Health Connect', generatedAt: d.now.toISOString(), rangeDays: d.days, metrics: d.results, sleep: d.sleep, workouts: d.workouts, places: placesExport(), food: foodExport(), stress: stress ?? undefined };
+  const o = d.spo2;
+  const r1 = (v: number) => Math.round(v * 10) / 10;
+  const spo2 = o && {
+    latest: { percent: o.latest.value, at: o.latest.at },
+    average: r1(o.avg),
+    lowest: { percent: o.lowest.value, at: o.lowest.at },
+    asleep: o.sleep ? { from: o.sleep.start, to: o.sleep.end, lowest: o.sleep.min.value, average: r1(o.sleep.avg), readings: o.sleep.readings } : undefined,
+    byDay: o.days.map((x) => ({ date: x.date, lowest: x.min, average: r1(x.avg) })),
+    byHourToday: o.hours.flatMap((v, hour) => (v === null ? [] : [{ hour, lowest: v }])),
+  };
+  return { source: 'Android Health Connect', generatedAt: d.now.toISOString(), rangeDays: d.days, metrics: d.results, sleep: d.sleep, workouts: d.workouts, places: placesExport(), food: foodExport(), stress: stress ?? undefined, spo2: spo2 ?? undefined };
 }
 
 const sheet = $<HTMLDialogElement>('sheet');
