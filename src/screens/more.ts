@@ -1,7 +1,7 @@
 import { haptics } from '../core/haptics';
 import { el } from '../core/util';
 import type { AppData } from '../data/health';
-import { section } from '../ui/components';
+import { accessCard, section } from '../ui/components';
 import { icon } from '../ui/icons';
 import { foodNode } from './foodView';
 import { placesNode } from './placesView';
@@ -24,7 +24,9 @@ function settings(d: AppData | null): HTMLElement {
       el('div', 'grow', undefined, el('b', undefined, 'Health to AI'), el('small', undefined, `Version ${__APP_VERSION__}. Not medical advice.`))),
   );
 
-  const kids: Node[] = [list];
+  const kids: Node[] = [accessCard(d && d.denied.length
+    ? `Not allowed yet: ${d.denied.join(', ')}.`
+    : 'Health Connect access. Change what this app may read.'), list];
   if (d) {
     const foot: string[] = [];
     if (d.empty.length) foot.push(`No data in this range: ${d.empty.join(', ')}.`);

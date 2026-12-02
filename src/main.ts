@@ -3,7 +3,7 @@ import type { HealthDataType } from '@capgo/capacitor-health';
 import { haptics } from './core/haptics';
 import { app } from './core/store';
 import type { TabId } from './core/store';
-import { REFRESH_EVENT, setStatus, toast } from './core/ui';
+import { ACCESS_EVENT, REFRESH_EVENT, setStatus, toast } from './core/ui';
 import { $, DEMO, el, errText, prefersReducedMotion, show } from './core/util';
 import { Health, READ_TYPES, fetchAll } from './data/health';
 import { renderActivity } from './screens/activity';
@@ -137,6 +137,7 @@ async function afterAuth(readAuthorized: HealthDataType[]) {
 async function connect() {
   const status = await Health.requestAuthorization({ read: READ_TYPES, write: [] });
   if (!(await afterAuth(status.readAuthorized))) toast('Nothing was allowed. Tap Connect and allow the data you want.');
+  else if (status.readAuthorized.length < READ_TYPES.length) toast('Some data is still off. Tap Open Health Connect to switch it on.');
 }
 
 const guard = (fn: () => Promise<unknown>) => () => {
@@ -178,8 +179,16 @@ document.addEventListener(REFRESH_EVENT, () => {
 });
 
 // Coming back to the app after a while: refresh. The back button closes sheets, then goes to Today, then leaves.
+document.addEventListener(ACCESS_EVENT, guard(connect));
+
+// Back from Health Connect settings: pick up any permission the user just switched on.
+async function recheckAccess() {
+  const status = await Health.checkAuthorization({ read: READ_TYPES, write: [] });
+  if (status.readAuthorized.length !== app.allowed.size) await afterAuth(status.readAuthorized);
+  else if (Date.now() - lastLoadedAt > 5 * 60_000) await loadAll();
+}
 App.addListener('appStateChange', ({ isActive }) => {
-  if (isActive && app.data && Date.now() - lastLoadedAt > 5 * 60_000) guard(loadAll)();
+  if (isActive && app.data) guard(recheckAccess)();
 }).catch(() => { /* not available */ });
 App.addListener('backButton', () => {
   const open = document.querySelector<HTMLDialogElement>('dialog[open]');

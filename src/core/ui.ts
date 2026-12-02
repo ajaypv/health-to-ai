@@ -21,3 +21,7 @@ export function toast(msg: string) {
 /** Screens tell the shell that a part of them changed (a place was named, a meal added). */
 export const REFRESH_EVENT = 'h2ai:refresh';
 export const requestRefresh = () => document.dispatchEvent(new Event(REFRESH_EVENT));
+
+/** A screen asks the shell to show the Health Connect permission dialog again. */
+export const ACCESS_EVENT = 'h2ai:access';
+export const requestAccess = () => document.dispatchEvent(new Event(ACCESS_EVENT));

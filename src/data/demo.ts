@@ -35,7 +35,8 @@ function dayTotal(id: string, day: number, isToday: boolean, now: Date) {
 
 const iso = (d: Date | number) => new Date(d).toISOString();
 
-export const demoHealth: Pick<Api, 'isAvailable' | 'checkAuthorization' | 'requestAuthorization' | 'readSamples' | 'queryAggregated' | 'queryWorkouts'> = {
+export const demoHealth: Pick<Api, 'isAvailable' | 'checkAuthorization' | 'requestAuthorization' | 'readSamples' | 'queryAggregated' | 'queryWorkouts' | 'openHealthConnectSettings'> = {
+  async openHealthConnectSettings() { /* nothing to open in the demo */ },
   async isAvailable() {
     return { available: true, platform: 'android' };
   },

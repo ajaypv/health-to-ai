@@ -1,5 +1,8 @@
 import type { Workout } from '@capgo/capacitor-health';
+import { haptics } from '../core/haptics';
+import { requestAccess, toast } from '../core/ui';
 import { DAY, ago, dateTime, dayKey, el, num, prettify, time } from '../core/util';
+import { Health } from '../data/health';
 import { fmtDistance, fmtMinutes } from '../data/metrics';
 import type { Metric } from '../data/metrics';
 import type { MetricResult, SleepSession } from '../data/types';
@@ -151,6 +154,21 @@ export function workoutList(workouts: Workout[]) {
 }
 
 export const note = (text: string) => el('p', 'note', text);
+
+/** A message with the two ways to fix missing permissions: ask again, or open Health Connect itself. */
+export function accessCard(message: string): HTMLElement {
+  const allow = el('button', 'primary', 'Allow access');
+  allow.addEventListener('click', () => { haptics.tap(); requestAccess(); });
+  const open = el('button', 'secondary', 'Open Health Connect');
+  open.addEventListener('click', () => {
+    haptics.tap();
+    Health.openHealthConnectSettings().catch(() => toast('Open Health Connect from your phone settings.'));
+  });
+  return el('div', 'note access', undefined,
+    el('p', undefined, message),
+    el('div', 'sheet-actions', undefined, allow, open),
+    el('small', undefined, 'If the allow screen does not appear, Android has stopped asking. Tap Open Health Connect, then App permissions, then Health to AI, and switch the data on.'));
+}
 
 /** Marks a card as a shortcut to another tab. */
 export function linkTo(node: HTMLElement, tab: string, label: string) {

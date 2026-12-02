@@ -278,3 +278,10 @@ textarea { width: 100%; margin-top: 16px; padding: 10px; border-radius: 14px; bo
   .pill-btn { padding: 0 12px; }
 }
 body[data-tab='more'] #rangeWrap { display: none !important; }
+
+.note.access { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; }
+.note.access p { margin: 0; color: var(--text); font-size: 0.92rem; line-height: 1.45; }
+.note.access small { font-size: 0.74rem; line-height: 1.45; }
+.note.access .sheet-actions { flex-wrap: wrap; }
+.note.access .primary, .note.access .secondary { flex: 1 1 140px; width: auto; min-height: 48px; font-size: 0.9rem; padding: 0 14px; }
+.group .note.access { margin-top: 0; }
