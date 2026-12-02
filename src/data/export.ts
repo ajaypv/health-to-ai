@@ -99,6 +99,30 @@ function summary(data: ExportData): string {
     if (data.rangeDays > 1 && ox.byDay.length) out.push(`- By day (lowest / average): ${ox.byDay.map((d) => `${keyLabel(d.date)} ${d.lowest}% / ${d.average}%`).join(', ')}`);
   }
 
+  const ins = data.insights;
+  if (ins) {
+    if (ins.sleepScore) {
+      const z = ins.sleepScore;
+      out.push('', '## Sleep score and recovery (worked out by the app, not device scores)');
+      out.push(`- Sleep score last night: ${z.score}/100 (${z.label}). ${z.parts.map((p) => `${p.name}: ${p.detail}`).join('; ')}`);
+      if (z.averageAsleepMinutesLast7Nights !== undefined) out.push(`- Last 7 nights: average ${fmtMinutes(z.averageAsleepMinutesLast7Nights)} asleep, ${fmtMinutes(z.minutesShortOfTargetLast7Nights)} short of a 7h 30m target in total`);
+      if (z.bedtime) out.push(`- Usual bedtime ${z.bedtime.usual}, varying by about ${z.bedtime.variesByMinutes} min over ${z.bedtime.nights} nights`);
+      if (z.heartWhileAsleep) out.push(`- Heart rate while asleep: lowest ${z.heartWhileAsleep.lowest}, average ${z.heartWhileAsleep.average} bpm${z.heartWhileAsleep.percentBelowDaytimeAverage !== undefined ? `, ${z.heartWhileAsleep.percentBelowDaytimeAverage}% below daytime average` : ''}`);
+    }
+    if (ins.recovery) out.push(`- Recovery estimate today: ${ins.recovery.score}/100 (${ins.recovery.label}), from ${ins.recovery.parts.map((p) => `${p.name.toLowerCase()} (${p.detail})`).join(', ')}`);
+    const trend = ins.trends30Days;
+    if (trend.length) {
+      const col = (label: string, pick: (r: (typeof trend)[number]) => number | undefined, fmt: (n: number) => string) => {
+        const vals = trend.flatMap((r) => { const v = pick(r); return v === undefined ? [] : [`${keyLabel(r.date)} ${fmt(v)}`]; });
+        if (vals.length) out.push(`- ${label}: ${vals.join(', ')}`);
+      };
+      out.push('', '## 30-day trends');
+      col('Resting heart rate', (r) => r.restingHeartRate, (n) => `${Math.round(n)}`);
+      col('Time asleep', (r) => r.asleepMinutes, (n) => fmtMinutes(n));
+      col('Weight (kg)', (r) => r.weightKg, (n) => String(n));
+    }
+  }
+
   if (data.sleep.length) {
     out.push('', '## Sleep');
     for (const s of data.sleep.slice(0, 14)) {
@@ -118,6 +142,9 @@ function summary(data: ExportData): string {
         w.totalEnergyBurned ? `${Math.round(w.totalEnergyBurned)} kcal` : '',
       ].filter(Boolean);
       out.push(`- ${bits.join(' · ')}`);
+    }
+    for (const h of data.insights?.workoutHeart ?? []) {
+      out.push(`  - Heart rate in the ${words(h.type).toLowerCase()} on ${when(h.start)}: average ${h.averageBpm}, max ${h.maxBpm} bpm; minutes in zones (share of an estimated max ${h.estimatedMaxBpm} bpm): ${Object.entries(h.minutesInZones).map(([k, v]) => `${k.toLowerCase()} ${v}`).join(', ')}`);
     }
   }
 

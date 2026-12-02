@@ -300,3 +300,32 @@ body[data-tab='more'] #rangeWrap { display: none !important; }
 .slegend .lv-0 { --k: var(--lv-0); } .slegend .lv-1 { --k: var(--lv-1); } .slegend .lv-2 { --k: var(--lv-2); } .slegend .lv-3 { --k: var(--lv-3); }
 .lv-text-0 { color: var(--lv-0); } .lv-text-1 { color: var(--lv-1); } .lv-text-2 { color: var(--lv-2); } .lv-text-3 { color: var(--lv-3); }
 .card.stress .value small { color: var(--muted); }
+
+/* ---------- insights ---------- */
+:root { --z0: var(--muted); --z1: var(--nutrition); --z2: var(--body); --z3: var(--activity); --z4: var(--heart); }
+.parts { display: grid; gap: 12px; margin: 12px 0 6px; }
+.part-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: 0.8rem; }
+.part-top b { font-weight: 700; }
+.part-top span { color: var(--muted); text-align: right; font-size: 0.74rem; }
+.part .pbar { margin-top: 6px; --c: var(--accent); }
+.card[data-g='sleep'] .part .pbar { --c: var(--sleep); }
+
+.spark { width: 100%; height: auto; margin-top: 10px; overflow: visible; }
+.spark-line { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.spark-dot { fill: var(--surface); stroke: var(--c); stroke-width: 2; }
+.spark-dot.last { fill: var(--c); }
+
+.list .wk { display: block; padding: 0; }
+.wk details > summary { list-style: none; cursor: pointer; padding: 12px 0; }
+.wk details > summary::-webkit-details-marker { display: none; }
+.wk-head { display: flex; align-items: center; gap: 12px; --c: var(--workout); }
+.wk-head > .ic { }
+.wk[open] .wk-head, .wk details[open] .wk-head { margin-bottom: 2px; }
+.wk-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 0 0 14px 44px; }
+.wk-stats { display: flex; gap: 22px; }
+.wk-stats b { display: block; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+.wk-stats span { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+.zbar { margin-top: 0; }
+.zbar i.z0, .zl .z0 { --k: var(--z0); } .zbar i.z1, .zl .z1 { --k: var(--z1); } .zbar i.z2, .zl .z2 { --k: var(--z2); } .zbar i.z3, .zl .z3 { --k: var(--z3); } .zbar i.z4, .zl .z4 { --k: var(--z4); }
+.zbar i { background: var(--k); }
+.zl { margin-top: 2px; }

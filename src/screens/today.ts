@@ -4,6 +4,7 @@ import type { AppData } from '../data/health';
 import { METRICS, fmtMinutes } from '../data/metrics';
 import { lastSleepCard, linkTo, metricCard, note, section } from '../ui/components';
 import { icon } from '../ui/icons';
+import { recoveryDetail, trendCards } from '../ui/insights';
 import { stressCard } from '../ui/stress';
 import { foodMini } from './foodView';
 import { placesMini } from './placesView';
@@ -46,7 +47,9 @@ export function renderToday(d: AppData): Node[] {
 
   const grid = el('div', 'grid');
   const sleep = lastSleepCard(d.sleep, true);
-  if (sleep) { sleep.dataset.g = 'sleep'; grid.append(linkTo(sleep, 'sleep', 'Sleep details')); }
+  if (sleep) { sleep.dataset.g = 'sleep'; sleep.classList.add('wide'); grid.append(linkTo(sleep, 'sleep', 'Sleep details')); }
+  const rec = recoveryDetail(d);
+  if (rec) grid.append(rec);
   const stress = stressCard(d, true);
   if (stress) grid.append(linkTo(stress, 'heart', 'Estimated body stress, open Heart'));
   for (const id of HIGHLIGHTS) {
@@ -58,6 +61,12 @@ export function renderToday(d: AppData): Node[] {
   const food = foodMini();
   if (food) { food.dataset.g = 'food'; grid.append(food); }
   if (grid.childElementCount) nodes.push(section('today', 'Highlights', grid));
+  const trends = trendCards(d);
+  if (trends.length) {
+    const tg = el('div', 'grid');
+    tg.append(...trends);
+    nodes.push(section('today', '30-day trends', tg));
+  }
 
   if (!nodes.length) nodes.push(note('No data found in this range yet. Make sure your watch or fitness app is writing to Health Connect, then refresh.'));
   return nodes;

@@ -130,6 +130,18 @@ export const demoHealth: Pick<Api, 'isAvailable' | 'checkAuthorization' | 'reque
       samples.push({ ...base, dataType: 'bloodPressure', value: 118, unit: 'mmHg', startDate: iso(now.getTime() - 2 * DAY), endDate: iso(now.getTime() - 2 * DAY), systolic: 118, diastolic: 76 });
       return { samples };
     }
+    if (o.dataType === 'heartRate' && o.endDate) {
+      // A window (a workout or a night's sleep): one reading a minute that looks like it.
+      const end = Math.min(+new Date(o.endDate), now.getTime());
+      const len = end - start;
+      for (let t = start, i = 0; t < end && i < (o.limit ?? 1500); t += 60_000, i++) {
+        const sleepy = len > 3 * HOUR;
+        const p = (t - start) / Math.max(1, len);
+        const v = sleepy ? between(t / 60_000, 47, 60) : 100 + 55 * Math.sin(Math.min(1, p * 1.4) * Math.PI * 0.9) + between(t / 60_000, -6, 6);
+        samples.push({ ...base, dataType: 'heartRate', value: Math.round(v), unit: 'bpm', startDate: iso(t), endDate: iso(t), deviceType: 'watch' });
+      }
+      return { samples };
+    }
     if (o.dataType === 'oxygenSaturation') {
       // A reading every 30 minutes, a little lower overnight.
       const first = Math.max(start, now.getTime() - 30 * DAY);

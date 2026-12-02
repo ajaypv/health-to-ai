@@ -5,6 +5,7 @@ import { app } from '../core/store';
 import { toast } from '../core/ui';
 import { $, DEMO, NATIVE, dayKey, errText } from '../core/util';
 import type { AppData } from '../data/health';
+import { insightsExport } from '../data/insights';
 import { approxTokens, buildExport } from '../data/export';
 import type { ExportFormat } from '../data/export';
 import type { ExportData } from '../data/types';
@@ -33,7 +34,7 @@ export function makeExport(d: AppData): ExportData {
     byDay: o.days.map((x) => ({ date: x.date, lowest: x.min, average: r1(x.avg) })),
     byHourToday: o.hours.flatMap((v, hour) => (v === null ? [] : [{ hour, lowest: v }])),
   };
-  return { source: 'Android Health Connect', generatedAt: d.now.toISOString(), rangeDays: d.days, metrics: d.results, sleep: d.sleep, workouts: d.workouts, places: placesExport(), food: foodExport(), stress: stress ?? undefined, spo2: spo2 ?? undefined };
+  return { source: 'Android Health Connect', generatedAt: d.now.toISOString(), rangeDays: d.days, metrics: d.results, sleep: d.sleep, workouts: d.workouts, places: placesExport(), food: foodExport(), stress: stress ?? undefined, spo2: spo2 ?? undefined, insights: d.insights ? insightsExport(d.insights, d.workouts) : undefined };
 }
 
 const sheet = $<HTMLDialogElement>('sheet');

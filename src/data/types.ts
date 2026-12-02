@@ -56,6 +56,24 @@ export interface ExportData {
   food?: FoodExport;
   stress?: StressExport;
   spo2?: Spo2Export;
+  insights?: InsightsExport;
+}
+
+/** Figures the app worked out itself (not device scores). */
+export interface InsightsExport {
+  note: string;
+  sleepScore?: {
+    score: number;
+    label: string;
+    parts: { name: string; detail: string }[];
+    averageAsleepMinutesLast7Nights?: number;
+    minutesShortOfTargetLast7Nights: number;
+    bedtime?: { usual: string; variesByMinutes: number; nights: number };
+    heartWhileAsleep?: { lowest: number; average: number; percentBelowDaytimeAverage?: number };
+  };
+  recovery?: { score: number; label: string; parts: { name: string; detail: string; score: number }[] };
+  trends30Days: { date: string; restingHeartRate?: number; asleepMinutes?: number; weightKg?: number }[];
+  workoutHeart: { start: string; type: string; averageBpm: number; maxBpm: number; minutesInZones: Record<string, number>; estimatedMaxBpm: number }[];
 }
 
 export interface Spo2Export {

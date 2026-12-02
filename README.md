@@ -28,6 +28,18 @@ when you were awake and mostly still (under 250 steps). Hours asleep or moving a
 It is **not** the stress score from Samsung Health, Fitbit or Garmin. Those apps keep that score to themselves:
 Health Connect has no stress type and Samsung's developer SDK does not offer it either, so no other app can read it.
 
+## Sleep score, workouts, recovery and trends
+
+All worked out on the phone from Health Connect data. They are estimates by this app, not scores from your watch.
+
+- **Sleep tab, Sleep score**: time asleep (against 7h 30m), deep and REM share, time awake in bed and bedtime regularity,
+  plus the last 7 nights, sleep debt, usual bedtime and your heart rate while asleep.
+- **Activity tab, Workouts**: tap a workout for average and max heart rate and time in five heart-rate zones. Zones are
+  shares of an estimated maximum (the highest rate seen in your workouts, at least 170 bpm).
+- **Today tab, Recovery**: sleep, resting heart rate against your usual, and the stress estimate combined into one number.
+- **Today tab, 30-day trends**: resting heart rate, time asleep and weight, as small charts.
+- All of it is included in **Copy for AI**.
+
 ## Blood oxygen (SpO2)
 
 The **Heart** tab shows your latest reading, the average and lowest, the lowest reading while you slept, and a chart

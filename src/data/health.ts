@@ -4,6 +4,8 @@ import { DAY, DEMO, dayKey, errText, num, pool, prettify, startOfDay } from '../
 import { demoHealth } from './demo';
 import { METRICS } from './metrics';
 import type { Metric } from './metrics';
+import { readInsights } from './insights';
+import type { Insights } from './insights';
 import { readSpo2 } from './spo2';
 import type { Spo2Data } from './spo2';
 import { readStress } from './stress';
@@ -112,6 +114,8 @@ export interface AppData {
   stress: StressData | null;
   /** Blood oxygen by hour, by day and while asleep, or null when there are no readings. */
   spo2: Spo2Data | null;
+  /** Sleep score, trends, workout zones and recovery, or null if they could not be worked out. */
+  insights: Insights | null;
   empty: string[];
   denied: string[];
   problems: string[];
@@ -160,8 +164,17 @@ export async function fetchAll(allowed: Set<HealthDataType>, days: number): Prom
     try { spo2 = await readSpo2(sleepFrom, now, sleep); } catch (e) { problems.push(`Blood oxygen detail: ${errText(e)}`); }
   }
 
+  // Sleep score, 30-day trends, workout heart-rate zones and recovery all build on the reads above.
+  let insights: Insights | null = null;
+  try {
+    let sleep30 = sleep;
+    if (allowed.has('sleep') && days < 30) sleep30 = await readSleep(new Date(now.getTime() - 30 * DAY), now);
+    insights = await readInsights({ allowed, now, sleep30: allowed.has('sleep') ? sleep30 : [], workouts, stress, results });
+  } catch (e) { problems.push(`Insights: ${errText(e)}`); }
+
   const withData = results.filter(hasData);
   return {
+    insights,
     stress,
     spo2,
     now,
