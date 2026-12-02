@@ -1,0 +1,23 @@
+import { $ } from './util';
+
+export type StatusState = 'busy' | 'ok' | 'err' | 'idle';
+
+export function setStatus(msg: string, state: StatusState = 'idle') {
+  const s = $('status');
+  s.dataset.state = state;
+  s.querySelector('span')!.textContent = msg;
+  $('refresh').classList.toggle('spin', state === 'busy');
+}
+
+let toastTimer = 0;
+export function toast(msg: string) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+/** Screens tell the shell that a part of them changed (a place was named, a meal added). */
+export const REFRESH_EVENT = 'h2ai:refresh';
+export const requestRefresh = () => document.dispatchEvent(new Event(REFRESH_EVENT));

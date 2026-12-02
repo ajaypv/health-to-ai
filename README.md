@@ -9,7 +9,9 @@ until you paste it somewhere.
 ## How it works
 
 1. Open the app, tap **Connect Health Connect** and allow the data you want.
-2. Pick **Today**, **7 days** or **30 days**.
+2. Use the bottom tabs: **Today** (summary), **Heart** (heart rate, resting HR, HRV, SpO2, breathing, VO2 max),
+   **Sleep**, **Activity** (steps, energy, body, nutrition, workouts) and **More** (Places, Food, settings).
+   Pick **Today**, **7 days** or **30 days** at the top.
 3. Tap **Copy for AI**, then choose:
    - **Readable summary**: short text that is cheap for a chat to read (recommended).
    - **Full JSON**: every reading, for tools and scripts.
@@ -17,6 +19,8 @@ until you paste it somewhere.
 4. Tap **Copy** and paste into your AI app, or tap **Share** to send it straight to an installed AI app.
 
 ## Places (where you spend your time)
+
+Find this under the **More** tab.
 
 Optional. Tap **Turn on place tracking** in the Places section. The app records your location in the background
 (Android shows a notification while it runs), groups it into **visits** of 5 minutes or more, and adds up the time
@@ -31,7 +35,7 @@ per place for Today, 7 days or 30 days.
 
 ## Food and calories (Gemini)
 
-Optional. In the **Food** section tap **Add food**, then either:
+Optional. Under **More**, in the **Food** section tap **Add food**, then either:
 
 - **Photo**: take or choose a picture of your meal (add a note like "2 rotis" if you like). Gemini identifies the food,
   guesses the portion and returns calories, protein, carbs and fat per item.
@@ -75,6 +79,13 @@ APK: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 `npm run dev`, then open `http://localhost:5173/?demo` to see the screen with fake data (add `&fresh` for the
 first-run Connect screen). Demo mode only works in a normal browser, never in the Android app.
+
+## Code layout
+
+`src/main.ts` is the shell (tabs, loading, resume refresh, back button). `src/screens/` has one file per tab,
+`src/ui/` the shared components and Lucide icons, `src/data/` Health Connect reading and the other data modules,
+`src/core/` small helpers (state, haptics, toasts). The app icon is drawn by `scripts/generate-icons.mjs`
+(`node scripts/generate-icons.mjs` rewrites every launcher icon).
 
 ## Notes
 
