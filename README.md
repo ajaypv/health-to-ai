@@ -115,6 +115,14 @@ first-run Connect screen). Demo mode only works in a normal browser, never in th
 `src/core/` small helpers (state, haptics, toasts). The app icon is drawn by `scripts/generate-icons.mjs`
 (`node scripts/generate-icons.mjs` rewrites every launcher icon).
 
+## Launch screen and icon
+
+The app icon is a heart with a pulse line (cream on deep green, with an Android 13 themed layer). On launch the Android
+splash shows it on a green circle, then the web overlay in `index.html` takes over with the same picture: the heart
+beats while the app starts, a green bloom grows over the screen and it dissolves into the app. Warm starts and
+"reduce animations" skip to a short fade. `node scripts/generate-icons.mjs` redraws every icon and the splash image.
+Fonts: Manrope, SIL Open Font License (`src/assets/fonts/Manrope-OFL.txt`).
+
 ## Notes
 
 - Uses the free, open-source (MPL-2.0) [`@capgo/capacitor-health`](https://github.com/Cap-go/capacitor-health) plugin.

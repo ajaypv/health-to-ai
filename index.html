@@ -8,8 +8,82 @@
     <meta name="theme-color" content="#121314" media="(prefers-color-scheme: dark)" />
     <title>Health to AI</title>
     <link rel="stylesheet" href="/src/style.css" />
+    <style>
+      /* Launch overlay. Painted from this file, before any script, so it matches the Android splash behind it:
+         a 240 px green circle with the heart-pulse mark on the app's background colour. */
+      .launch-screen {
+        --launch-intro: 900ms;
+        --launch-expand: 800ms;
+        --launch-dissolve: 400ms;
+        --launch-short: 160ms;
+        --launch-beat: 1300ms;
+        --launch-expand-ease: cubic-bezier(0.65, 0, 0.35, 1);
+        --launch-bg: #f2f1ed;
+        --launch-ink: #173f35;
+        --launch-primary: #173f35;
+        --launch-secondary: #376b56;
+        --launch-glow: #a5c4aa;
+        --launch-logo: #f4f1e8;
+        position: fixed;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        background: var(--launch-bg);
+        color: var(--launch-ink);
+        font: 700 1rem/1.4 'Manrope', system-ui, sans-serif;
+      }
+      .launch-screen::backdrop { background: transparent; }
+      .launch-emblem, .launch-bloom { position: absolute; left: 50%; top: 50%; translate: -50% -50%; will-change: transform, opacity; }
+      .launch-emblem { width: 240px; height: 240px; border-radius: 50%; background: var(--launch-primary); display: grid; place-items: center; }
+      .launch-emblem::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--launch-glow); opacity: 0; animation: launch-ring var(--launch-beat) ease-out infinite; }
+      .launch-mark { width: 120px; height: 120px; translate: 0 2px; fill: none; stroke-linecap: round; stroke-linejoin: round; animation: launch-beat var(--launch-beat) ease-in-out infinite; }
+      .launch-mark .heart { fill: var(--launch-logo); }
+      .launch-mark .pulse { stroke: var(--launch-primary); stroke-width: 1.7; }
+      .launch-bloom { width: 160px; height: 160px; border-radius: 50%; opacity: 0; transform: scale(0.35);
+        background: radial-gradient(circle at 35% 30%, var(--launch-glow), var(--launch-secondary) 48%, var(--launch-primary) 80%); }
+      .launch-name { position: absolute; top: calc(50% + 150px); inset-inline: 1.5rem; margin: 0; text-align: center; letter-spacing: -0.01em; animation: launch-label 700ms ease 150ms both; }
+      .launch-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .launch-screen:is([data-phase='expand'], [data-phase='fade']) .launch-bloom { animation: launch-expand var(--launch-expand) var(--launch-expand-ease) forwards; }
+      .launch-screen:is([data-phase='expand'], [data-phase='fade']) .launch-emblem { animation: launch-morph var(--launch-expand) var(--launch-expand-ease) forwards; }
+      .launch-screen:is([data-phase='expand'], [data-phase='fade']) :is(.launch-mark, .launch-emblem::after) { animation: none; }
+      .launch-screen:is([data-phase='expand'], [data-phase='fade']) .launch-name { animation: launch-dissolve var(--launch-short) ease forwards; }
+      .launch-screen[data-phase='fade'] { animation: launch-dissolve var(--launch-dissolve) ease-in-out forwards; }
+      .launch-screen[data-mode='short'] .launch-bloom { display: none; }
+      .launch-screen[data-mode='short'] :is(.launch-mark, .launch-name) { animation: none; }
+      .launch-screen[data-mode='short'] .launch-emblem::after { display: none; }
+      .launch-screen[data-mode='short'][data-phase='fade'] { animation-duration: var(--launch-short); }
+      @media (prefers-color-scheme: dark) { .launch-screen { --launch-bg: #121314; --launch-ink: #f4f1e8; } }
+      @keyframes launch-beat { 0%, 48%, 100% { transform: scale(1); } 12% { transform: scale(1.1); } 24% { transform: scale(1); } 36% { transform: scale(1.06); } }
+      @keyframes launch-ring { 0% { transform: scale(1); opacity: 0; } 8% { opacity: 0.55; } 60%, 100% { transform: scale(1.32); opacity: 0; } }
+      @keyframes launch-label { from { opacity: 0; transform: translateY(6px); } }
+      @keyframes launch-expand { from { opacity: 0; transform: scale(0.35); } 18% { opacity: 1; } to { opacity: 1; transform: scale(var(--launch-cover)); } }
+      @keyframes launch-morph { from { opacity: 1; transform: scale(1); } 75%, to { opacity: 0; transform: scale(2.4); } }
+      @keyframes launch-dissolve { from { opacity: 1; } to { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        .launch-screen .launch-bloom { display: none; }
+        .launch-screen :is(.launch-mark, .launch-name) { animation: none; }
+        .launch-screen .launch-emblem::after { display: none; }
+        .launch-screen[data-phase='fade'] { animation-duration: var(--launch-short); }
+      }
+    </style>
   </head>
   <body>
+    <dialog id="launch-splash" class="launch-screen" open aria-labelledby="launch-title">
+      <div class="launch-bloom" aria-hidden="true"></div>
+      <div class="launch-emblem" aria-hidden="true">
+        <svg class="launch-mark" viewBox="0 0 24 24"><path class="heart" d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /><path class="pulse" d="M4.6 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h4.4" /></svg>
+      </div>
+      <p class="launch-name" id="launch-title">Health to AI</p>
+      <span class="launch-status" role="status">Opening Health to AI</span>
+    </dialog>
+    <script>document.getElementById('launch-splash').dataset.startedAt = String(performance.now());</script>
     <div id="app">
       <header class="top">
         <div>

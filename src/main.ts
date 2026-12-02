@@ -15,6 +15,7 @@ import { renderSleep } from './screens/sleep';
 import { renderToday } from './screens/today';
 import { makeExport, openCopySheet } from './sheets/copySheet';
 import { svg } from './ui/icons';
+import { createLaunchSplash } from './ui/launchSplash';
 import type { IconName } from './ui/icons';
 
 const TABS: { id: TabId; label: string; icon: IconName }[] = [
@@ -24,6 +25,9 @@ const TABS: { id: TabId; label: string; icon: IconName }[] = [
   { id: 'activity', label: 'Activity', icon: 'activity' },
   { id: 'more', label: 'More', icon: 'more' },
 ];
+
+// The launch overlay is already in index.html; it is released once there is something to show (not when all data is in).
+const splash = createLaunchSplash($<HTMLDialogElement>('launch-splash'));
 
 const screens = Object.fromEntries(TABS.map((t) => [t.id, document.querySelector<HTMLElement>(`[data-screen="${t.id}"]`)!])) as Record<TabId, HTMLElement>;
 const tabBar = $('tabs');
@@ -126,6 +130,7 @@ async function afterAuth(readAuthorized: HealthDataType[]) {
   show($('refresh'), ready);
   show(tabBar, ready);
   show($('content'), ready);
+  splash.ready();
   if (!ready) {
     setStatus('Not connected yet', 'idle');
     return false;
@@ -191,6 +196,7 @@ App.addListener('appStateChange', ({ isActive }) => {
   if (isActive && app.data) guard(recheckAccess)();
 }).catch(() => { /* not available */ });
 App.addListener('backButton', () => {
+  if (splash.active) return; // the launch overlay is not a sheet to close
   const open = document.querySelector<HTMLDialogElement>('dialog[open]');
   if (open) open.close();
   else if (app.tab !== 'today') setTab('today');
@@ -209,6 +215,7 @@ async function init() {
     note.textContent = availability.reason ?? 'Health Connect is not available on this device.';
     show(note, true);
     setStatus('Health Connect unavailable', 'err');
+    splash.ready();
     return;
   }
   // If permission was already granted on an earlier run, load straight away.
@@ -216,4 +223,4 @@ async function init() {
   await afterAuth(status.readAuthorized);
 }
 
-void init().catch((e) => setStatus(`Error: ${errText(e)}`, 'err'));
+void init().catch((e) => setStatus(`Error: ${errText(e)}`, 'err')).finally(() => splash.ready());

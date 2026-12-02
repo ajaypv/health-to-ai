@@ -45,6 +45,14 @@ for (const [d, k] of Object.entries(DENS)) {
   await writeFile(out(`${dir}ic_launcher_round.png`), png(legacy(true), Math.round(48 * k)));
 }
 
+// The Android 12 splash icon: 240dp canvas, drawn on a green circle by the system. The heart stays inside the
+// 160dp circle the system guarantees not to crop. The web launch overlay draws the same picture.
+await mkdir(out('drawable-nodpi/'), { recursive: true });
+await writeFile(out('drawable-nodpi/splash_icon.png'), png(svg(240, mark({ size: 240, span: 100, fill: CREAM, line: BG })), 960));
+for (const dir of ['drawable', 'drawable-land-hdpi', 'drawable-land-mdpi', 'drawable-land-xhdpi', 'drawable-land-xxhdpi', 'drawable-land-xxxhdpi', 'drawable-port-hdpi', 'drawable-port-mdpi', 'drawable-port-xhdpi', 'drawable-port-xxhdpi', 'drawable-port-xxxhdpi']) {
+  await rm(out(dir + '/splash.png'), { force: true }); // the template's old splash pictures, no longer used
+}
+
 const adaptive = `<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background"/>
