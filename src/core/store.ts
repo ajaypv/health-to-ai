@@ -3,7 +3,7 @@ import type { AppData } from '../data/health';
 import type { ExportData } from '../data/types';
 import { DAY, startOfDay } from './util';
 
-export type TabId = 'today' | 'heart' | 'sleep' | 'activity' | 'more';
+export type TabId = 'today' | 'heart' | 'sleep' | 'activity' | 'body' | 'more';
 
 /** The one shared state of the app: what range is shown, what is allowed, and what was last read. */
 export const app = {

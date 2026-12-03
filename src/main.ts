@@ -7,6 +7,7 @@ import { ACCESS_EVENT, REFRESH_EVENT, setStatus, toast } from './core/ui';
 import { $, DEMO, el, errText, prefersReducedMotion, show } from './core/util';
 import { Health, READ_TYPES, fetchAll } from './data/health';
 import { renderActivity } from './screens/activity';
+import { renderBody } from './screens/bodyView';
 import { initFood } from './screens/foodView';
 import { renderHeart } from './screens/heart';
 import { renderMore } from './screens/more';
@@ -23,6 +24,7 @@ const TABS: { id: TabId; label: string; icon: IconName }[] = [
   { id: 'heart', label: 'Heart', icon: 'pulse' },
   { id: 'sleep', label: 'Sleep', icon: 'moon' },
   { id: 'activity', label: 'Activity', icon: 'activity' },
+  { id: 'body', label: 'Body', icon: 'walk' },
   { id: 'more', label: 'More', icon: 'more' },
 ];
 
@@ -65,6 +67,7 @@ function setTab(id: TabId) {
   scrollAt[app.tab] = window.scrollY;
   const apply = () => {
     app.tab = id;
+    if (id === 'body') renderScreen('body');
     paintTabs();
     window.scrollTo(0, scrollAt[id] ?? 0);
   };
@@ -76,7 +79,7 @@ function setTab(id: TabId) {
 
 // ---------- drawing ----------
 const RENDER: Record<Exclude<TabId, 'more'>, (d: NonNullable<typeof app.data>) => Node[]> = {
-  today: renderToday, heart: renderHeart, sleep: renderSleep, activity: renderActivity,
+  today: renderToday, heart: renderHeart, sleep: renderSleep, activity: renderActivity, body: renderBody,
 };
 
 function renderScreen(id: TabId, animate = false) {

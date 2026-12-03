@@ -38,6 +38,7 @@ All worked out on the phone from Health Connect data. They are estimates by this
   shares of an estimated maximum (the highest rate seen in your workouts, at least 170 bpm).
 - **Today tab, Recovery**: sleep, resting heart rate against your usual, and the stress estimate combined into one number.
 - **Today tab, 30-day trends**: resting heart rate, time asleep and weight, as small charts.
+- **Body tab**: a 3D body that lights up the parts supported by what you eat, with focus areas and your weight. Vitamins and minerals are estimated from meal names using a small built-in food table (rough values), so treat it as educational, not medical advice. 3D anatomy: BodyParts3D (CC BY 4.0), see `public/models/ATTRIBUTION.md`.
 - All of it is included in **Copy for AI**.
 
 ## Blood oxygen (SpO2)
