@@ -1102,3 +1102,51 @@ button.ov-item { border: 0; width: 100%; font: inherit; color: inherit; }
 .dd-bar { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .dd-bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
 .dd .primary { width: 100%; margin-top: 8px; }
+
+/* One job each: the icon pill at the top moves between the body's sections, the labelled bar at the bottom between Home, AI and More. */
+.tabs.off { display: none; }
+.tabs-bottom { right: auto; width: calc(100% - 96px); max-width: 440px; }
+.tabs-bottom .tab-pill { width: calc((100% - 12px) / var(--tabs, 3)); }
+.fab { bottom: calc(var(--safe-bottom) + 15px); }
+@media (min-width: 600px) { .tabs-bottom { left: calc(50% - 268px); } }
+
+/* Squarer shapes, after the expense tracker: cards about 14px, controls and chips about 10px, a few small circles left as dots and bars. */
+.pc, .brief, .home-hero, .meal-empty, .ai-hero, .ov-item, .onboard-icon { border-radius: 14px; }
+.meal-row, .details-more, details.more, .celebrate, .lay-list, .dd-parts { border-radius: 12px; }
+.wd, .food-img, .me-ghost, .bubble, .act-card, .seg { border-radius: 10px; }
+.seg button { border-radius: 8px; }
+.sheet { border-radius: 16px 16px 0 0; }
+.tabs, .tabs-bottom { border-radius: 14px; }
+.tab-pill::after, .tabs-bottom .tab-pill::after { border-radius: 10px; }
+.fab, #copy, #refresh, .hm-refresh, .me-step, .wt-minus, .ai-ask-ico, .info-btn { border-radius: 10px; }
+#toast, .chat-bar input[type='text'] { border-radius: 12px; }
+.chips button, .body-chip, .layer-pills button, .chat-hints button, .ai-chip, .ai-ask, .ai-asks button, .jump button, .hm-streak, .hm-foot .tag, .home-edit, .breathe-btn, .wt-add, .me-stepper, .stress-line em, .body-pill { border-radius: 10px; }
+
+/* Day strip: a flat cell that fills from the bottom with the day's progress. */
+.wd-ring { width: 40px; height: 40px; border-radius: 10px; background: var(--surface-2); box-shadow: 0 0 0 1px var(--line) inset; overflow: hidden; }
+.wd-ring.has { background: linear-gradient(to top, color-mix(in srgb, var(--accent) 38%, transparent) calc(var(--p, 0) * 1%), var(--surface-2) 0); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, var(--line)) inset; }
+.wd-ring:not(.has) { background: transparent; box-shadow: 0 0 0 1px var(--line) inset; }
+.wd.future .wd-ring { opacity: 0.45; }
+.wd-ring i { position: relative; }
+
+/* Overview: three flat tiles, a label, the number, one line and a thin bar. */
+.ov { gap: 8px; }
+.ov-item { justify-items: start; gap: 2px; padding: 12px 12px 12px; text-align: left; border: 0; }
+.ov-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+.ov-value { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ov-bar { align-self: end; width: 100%; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.ov-bar i { display: block; height: 100%; border-radius: 2px; }
+.pbar, .pbar i, .tile-bar, .tile-bar i, .hm-bar, .hm-bar .band, .cb-track, .cb-track i, .sbar, .dd-bar, .dd-bar i { border-radius: 3px; }
+.hm-bar .dot { border-radius: 3px; }
+
+/* The old rings are now square tiles that fill from the bottom, in the same colours. */
+.nring, .ring, .ai-score { --lvl: var(--tone, var(--c, var(--good))); border-radius: 12px; background: var(--surface-2); overflow: hidden; }
+.nring::before, .ring::before, .ai-score::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--p, 0) * 1%); background: color-mix(in srgb, var(--lvl) 38%, transparent); transition: height 0.9s var(--ease-out); }
+.nring-c, .ring-c { z-index: 1; }
+.ai-score b { z-index: 1; }
+.ai-score.warn { --lvl: var(--warn); }
+.ai-score.bad { --lvl: var(--bad); }
+.ai-score { border-radius: 10px; }
+.pc .nring-c svg { border-radius: 8px; }
+.pc.small .nring-c svg { border-radius: 8px; }
+.hm-streak svg, .pc-ico { border-radius: 8px; }

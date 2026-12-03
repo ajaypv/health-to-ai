@@ -66,16 +66,14 @@ export function weekStrip(d: AppData): HTMLElement {
     const kcal = future ? 0 : Food.totalsOf(mealsOf(date)).kcal;
     const has = (steps ?? 0) > 0 || kcal > 0;
     const pct = Math.min(1, Math.max((steps ?? 0) / sg, kcal / goal));
-    const C = 2 * Math.PI * 17;
     const b = el('button', `wd${dayKey(date) === dayKey(homeUi.day) ? ' on' : ''}${future ? ' future' : ''}`);
     b.type = 'button';
     b.disabled = future;
     b.setAttribute('aria-pressed', String(dayKey(date) === dayKey(homeUi.day)));
     b.setAttribute('aria-label', `${date.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}${has ? '' : ', nothing recorded'}`);
     const rg = el('span', 'wd-ring');
-    rg.innerHTML = has
-      ? `<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="t" cx="20" cy="20" r="17"/><circle class="f" cx="20" cy="20" r="17" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>`
-      : `<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="dash" cx="20" cy="20" r="17"/></svg>`;
+    rg.classList.toggle('has', has);
+    rg.style.setProperty('--p', String(Math.round(pct * 100)));
     rg.append(el('i', undefined, String(date.getDate()).padStart(2, '0')));
     b.append(el('span', 'wd-name', date.toLocaleDateString([], { weekday: 'short' })), rg);
     b.addEventListener('click', () => {

@@ -10,14 +10,14 @@ import { stepGoal } from '../data/walking';
 import { openDeepDive } from './deepDive';
 import type { DeepKind } from './deepDive';
 import { homeUi } from './homePager';
-import { ring } from './nutritionRings';
 
 const tone = (kind: 'good' | 'warn' | 'bad') => (kind === 'good' ? 'var(--good)' : kind === 'warn' ? 'var(--warn)' : 'var(--bad)');
 
 function gauge(kind: DeepKind, d: AppData, label: string, value: string, sub: string, pct: number, color: string): HTMLElement {
-  const r = ring(pct, 88, 7, false, color);
-  r.centre.append(el('b', undefined, value));
-  const item = el('button', 'ov-item', undefined, r.box, el('span', 'ov-label', label), el('span', 'ov-sub', sub));
+  const fill = el('i');
+  fill.style.width = `${Math.round(Math.min(1, Math.max(0, pct)) * 100)}%`;
+  fill.style.background = color;
+  const item = el('button', 'ov-item', undefined, el('span', 'ov-label', label), el('b', 'ov-value', value), el('span', 'ov-sub', sub), el('span', 'ov-bar', undefined, fill));
   item.type = 'button';
   item.setAttribute('aria-label', `${label}: ${value}, ${sub}. See what is behind it.`);
   item.addEventListener('click', () => openDeepDive(kind, d));

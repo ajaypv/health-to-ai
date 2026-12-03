@@ -18,11 +18,9 @@ const hour12 = (h: number) => `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? 'am' : '
 const dayName = (d: Date) => d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
 
 function ring(pct: number): HTMLElement {
-  const C = 2 * Math.PI * 44;
   const box = el('div', 'ring walk-ring');
-  box.innerHTML = `<svg viewBox="0 0 108 108" aria-hidden="true"><circle class="track" cx="54" cy="54" r="44"/><circle class="fill" cx="54" cy="54" r="44" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>`;
   box.append(el('div', 'ring-c', undefined, el('b', undefined, `${Math.round(Math.min(1, pct) * 100)}%`)));
-  requestAnimationFrame(() => requestAnimationFrame(() => box.querySelector('.fill')?.setAttribute('stroke-dashoffset', String(C * (1 - Math.min(1, pct))))));
+  requestAnimationFrame(() => requestAnimationFrame(() => box.style.setProperty('--p', String(Math.round(Math.min(1, Math.max(0, pct)) * 100)))));
   return box;
 }
 

@@ -36,6 +36,17 @@ const TABS: { id: TabId; label: string; icon: IconName }[] = [
   { id: 'more', label: 'More', icon: 'more' },
 ];
 
+// Two bars with two jobs, as in Samsung Health. The pill at the top (icons only) moves between the body's sections. The bar at the bottom
+// (with labels) moves between the app's own places: Home, the AI page and More. The pill only shows while a section is open.
+const SECTIONS: TabId[] = ['today', 'heart', 'sleep', 'activity'];
+const TOP = SECTIONS.map((id) => TABS.find((t) => t.id === id)!);
+const BOTTOM: { id: TabId; label: string; icon: IconName }[] = [
+  { id: 'today', label: 'Home', icon: 'home' },
+  { id: 'ai', label: 'AI', icon: 'sparkles' },
+  { id: 'more', label: 'More', icon: 'more' },
+];
+const inSection = (id: TabId) => SECTIONS.includes(id);
+
 // The launch overlay is already in index.html; it is released once there is something to show (not when all data is in).
 // Edge to edge: if the web view reports no top inset, keep clear of the status bar anyway.
 if (NATIVE) {
@@ -51,7 +62,7 @@ const splash = createLaunchSplash($<HTMLDialogElement>('launch-splash'));
 const screens = Object.fromEntries(TABS.map((t) => [t.id, document.querySelector<HTMLElement>(`[data-screen="${t.id}"]`)!])) as Record<TabId, HTMLElement>;
 const tabBar = $('tabs');
 const tabBarBottom = $('tabsBottom');
-const bars = [tabBar, tabBarBottom];
+const bars: [HTMLElement, { id: TabId; label: string; icon: IconName }[]][] = [[tabBar, TOP], [tabBarBottom, BOTTOM]];
 const chatFab = makeChatButton(openAdd);
 const scrollAt: Partial<Record<TabId, number>> = {};
 let lastLoadedAt = 0;
@@ -59,16 +70,16 @@ let loading = false;
 
 // ---------- tabs ----------
 function buildTabs() {
-  for (const bar of bars) {
-    bar.style.setProperty('--tabs', String(TABS.length));
+  for (const [bar, items] of bars) {
+    bar.style.setProperty('--tabs', String(items.length));
     bar.append(el('i', 'tab-pill'));
-    for (const t of TABS) {
+    for (const t of items) {
       const b = el('button', 'tab');
       b.dataset.tab = t.id;
       b.append(svg(t.icon), el('span', undefined, t.label));
       b.title = t.label;
       b.setAttribute('aria-label', t.label);
-      b.addEventListener('click', () => setTab(t.id));
+      b.addEventListener('click', () => { if (t.id === app.tab) window.scrollTo({ top: 0, behavior: 'smooth' }); else setTab(t.id); });
       bar.append(b);
     }
   }
@@ -77,13 +88,16 @@ function buildTabs() {
 function paintTabs() {
   const idx = TABS.findIndex((t) => t.id === app.tab);
   document.body.dataset.tab = app.tab;
-  for (const bar of bars) {
-    bar.style.setProperty('--tab-i', String(idx));
+  for (const [bar, items] of bars) {
+    // Home stays lit on the bottom bar while any of the body's sections is open.
+    const at = items.findIndex((t) => t.id === app.tab || (items === BOTTOM && t.id === 'today' && inSection(app.tab)));
+    bar.style.setProperty('--tab-i', String(Math.max(0, at)));
     for (const b of bar.querySelectorAll<HTMLButtonElement>('.tab')) {
-      if (b.dataset.tab === app.tab) b.setAttribute('aria-current', 'page');
+      if (at >= 0 && b.dataset.tab === items[at].id) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
     }
   }
+  tabBar.classList.toggle('off', !inSection(app.tab));
   for (const t of TABS) screens[t.id].hidden = t.id !== app.tab;
   $('title').textContent = app.tab === 'today' ? 'Health to AI' : TABS[idx].label;
 }

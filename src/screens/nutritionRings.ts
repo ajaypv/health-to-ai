@@ -13,16 +13,13 @@ import { countUp } from '../ui/motion';
 
 const r0 = (n: number) => Math.round(n).toLocaleString();
 
-export function ring(pct: number, size: number, stroke: number, over: boolean, tone: string): { box: HTMLElement; centre: HTMLElement } {
-  const r = (size - stroke) / 2;
-  const C = 2 * Math.PI * r;
+export function ring(pct: number, size: number, _stroke: number, over: boolean, tone: string): { box: HTMLElement; centre: HTMLElement } {
   const box = el('div', 'nring');
   box.style.width = box.style.height = `${size}px`;
   box.style.setProperty('--tone', over ? '#e03e3e' : tone);
-  box.innerHTML = `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle class="track" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}"/><circle class="fill" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>`;
   const centre = el('div', 'nring-c');
   box.append(centre);
-  requestAnimationFrame(() => requestAnimationFrame(() => box.querySelector('.fill')?.setAttribute('stroke-dashoffset', String(C * (1 - Math.min(1, pct))))));
+  requestAnimationFrame(() => requestAnimationFrame(() => box.style.setProperty('--p', String(Math.round(Math.min(1, Math.max(0, pct)) * 100)))));
   return { box, centre };
 }
 

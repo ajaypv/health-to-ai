@@ -108,13 +108,11 @@ export function aiPanel(d: AppData, opts: PanelOptions = {}): HTMLElement {
     const top = el('div', 'ai-top');
     if (typeof x.score === 'number') {
       const tone = x.score >= 80 ? 'good' : x.score >= 50 ? 'warn' : 'bad';
-      const C = 2 * Math.PI * 26;
       const sc = el('div', `ai-score ${tone}`);
       sc.setAttribute('role', 'img');
       sc.setAttribute('aria-label', `Day score ${x.score} out of 100`);
-      sc.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle class="track" cx="30" cy="30" r="26"/><circle class="fill" cx="30" cy="30" r="26" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>`;
       sc.append(el('b', undefined, String(x.score)));
-      requestAnimationFrame(() => requestAnimationFrame(() => sc.querySelector('.fill')?.setAttribute('stroke-dashoffset', String(C * (1 - x.score! / 100)))));
+      requestAnimationFrame(() => requestAnimationFrame(() => sc.style.setProperty('--p', String(Math.round(x.score!)))));
       top.append(sc, el('div', 'ai-top-t', undefined, el('span', 'ai-kicker', x.score >= 80 ? 'A good day' : x.score >= 50 ? 'A mixed day' : 'A day to look after'), el('h4', 'ai-headline', x.headline)));
     } else top.append(el('h4', 'ai-headline', x.headline));
     body.append(top, el('p', 'ai-today', x.today));
