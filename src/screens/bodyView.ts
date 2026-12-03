@@ -9,6 +9,7 @@ import { activityReasons } from '../data/activityMap';
 import { fmtAmount, levelOf, proteinTarget, topSources } from '../data/coverage';
 import type { RegionCover } from '../data/coverage';
 import { assess } from '../data/gaps';
+import { aiTags } from '../data/summary';
 import type { Assessment } from '../data/gaps';
 import type { AppData } from '../data/health';
 import { LAYERS, NOTE_COLOR, STATUS_COLOR, computeScores, layerView, statusOf } from '../data/layers';
@@ -60,7 +61,16 @@ export function bodyState(d: AppData | null): BodyState {
 
 /** Colour the body for the current layer. */
 export function paintBody(st: BodyState) {
-  getBodyViewer(prefersReducedMotion).setLooks(st.view.looks);
+  let looks = st.view.looks;
+  // Parts the AI summary pointed at: amber and pulsing to watch, green and calm when going well. Health notes keep their colour.
+  if (bodyUi.layer === 'overview' && aiTags.size) {
+    looks = { ...looks };
+    for (const [id, t] of aiTags) {
+      if (looks[id].color === NOTE_COLOR) continue;
+      looks[id] = t.level === 'watch' ? { color: STATUS_COLOR.low, glow: 0.9, pulse: true } : { color: STATUS_COLOR.strong, glow: 0.7, pulse: false };
+    }
+  }
+  getBodyViewer(prefersReducedMotion).setLooks(looks);
 }
 
 /** The layer switch, shared by Home and the expanded view. `onChange` runs after the layer changed. */
@@ -191,6 +201,8 @@ export function renderBody(d: AppData): Node[] {
     const layer = bodyUi.layer;
     const all = layer === 'overview';
 
+    const tag = aiTags.get(sel);
+    if (all && tag) detail.append(block("From today's AI summary", el('p', 'sub', tag.note), ...(tag.tip ? [el('p', 'sub', `Try: ${tag.tip}`)] : [])));
     if (all || layer === 'notes') {
       const ns = notedFor(sel);
       if (ns.length) {

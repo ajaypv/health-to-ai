@@ -1,14 +1,19 @@
 import type { HealthDataType } from '@capgo/capacitor-health';
-import { el } from '../core/util';
+import { dayKey, el, prefersReducedMotion } from '../core/util';
 import { currentWalking, stepGoal } from '../data/walking';
 import type { AppData } from '../data/health';
 import { METRICS, fmtMinutes } from '../data/metrics';
+import { LEVELS, levelOf } from '../data/stress';
+import { spo2Level } from '../data/spo2';
+import { aiHomeCard } from './aiSummary';
+import { getBodyViewer } from '../ui/bodyViewer';
 import { bars, lastSleepCard, linkTo, metricCard, note, section } from '../ui/components';
 import { countUp } from '../ui/motion';
 import { icon } from '../ui/icons';
 import { recoveryDetail, trendCards } from '../ui/insights';
 import { stressCard } from '../ui/stress';
 import { foodMini } from './foodView';
+import { bodyUi } from './bodyView';
 import { homeHero } from './homeHero';
 import { placesMini } from './placesView';
 import { doseStrip } from './recordsView';
@@ -32,18 +37,46 @@ function heroCard(d: AppData): HTMLElement | null {
   ringBox.append(el('div', 'ring-c', undefined, big, el('span', undefined, pct >= 1 ? 'goal reached' : `of ${GOAL_STEPS.toLocaleString()}`)));
   requestAnimationFrame(() => requestAnimationFrame(() => ringBox.querySelector('.fill')?.setAttribute('stroke-dashoffset', String(C * (1 - pct)))));
 
-  const list = el('div', 'mini-list');
-  const mini = (name: Parameters<typeof icon>[0], big: string, small: string) =>
-    list.append(el('div', 'mini', undefined, icon(name), el('div', undefined, undefined, el('b', undefined, big), el('span', undefined, small))));
+  const left = Math.max(0, GOAL_STEPS - n);
+  const head = el('div', 'hero-text', undefined,
+    el('b', undefined, 'Steps today'),
+    el('p', 'sub', pct >= 1 ? 'Goal reached. Anything more is a bonus.' : `${Math.round(left).toLocaleString()} to go, about ${Math.max(1, Math.round(left / 100))} min of walking.`));
+
+  // A tile per thing worth knowing now, each with a word on how it is going.
+  const tiles = el('div', 'glance');
+  type Tone = 'good' | 'warn' | 'bad' | '';
+  const tile = (name: Parameters<typeof icon>[0], label: string, value: string, sub: string, o: { bar?: number; tone?: Tone } = {}) => {
+    const t = el('div', `tile ${o.tone ?? ''}`, undefined, el('div', 'tile-top', undefined, icon(name), el('span', undefined, label)), el('b', undefined, value), el('span', 'tile-sub', sub));
+    if (o.bar !== undefined) {
+      const bar = el('div', 'tile-bar');
+      const fill = el('i');
+      fill.style.width = `${Math.round(Math.min(1, o.bar) * 100)}%`;
+      bar.append(fill);
+      t.append(bar);
+    }
+    tiles.append(t);
+  };
   const dist = d.byId.get('distance');
   const cal = d.byId.get('calories');
-  if (dist) mini('walk', metricById.get('distance')!.format(dist.today ?? 0), 'walked today');
-  if (cal) mini('flame', metricById.get('calories')!.format(cal.today ?? 0), 'active energy');
-  if (d.sleep[0]) mini('moon', fmtMinutes(d.sleep[0].asleepMinutes), 'last sleep');
+  const sl = d.sleep[0];
+  if (sl) {
+    const m = sl.asleepMinutes;
+    const target = 450;
+    const night = dayKey(sl.end) === dayKey(d.now);
+    tile('moon', night ? 'Slept last night' : 'Last sleep', fmtMinutes(m), m >= target ? 'Target met' : `${fmtMinutes(target - m)} under 7 h 30 m`, { bar: m / target, tone: m >= 420 ? 'good' : m >= 300 ? 'warn' : 'bad' });
+  }
+  if (dist) tile('walk', 'Distance', metricById.get('distance')!.format(dist.today ?? 0), 'walked today');
+  if (cal) tile('flame', 'Active energy', metricById.get('calories')!.format(cal.today ?? 0), 'burned moving');
+  const st = d.stress ? (d.stress.today ?? d.stress.now?.score ?? null) : null;
+  if (st !== null) tile('zap', 'Body stress', `${Math.round(st)}`, LEVELS[levelOf(st)], { tone: levelOf(st) <= 1 ? 'good' : levelOf(st) === 2 ? 'warn' : 'bad' });
+  const rhr = d.byId.get('restingHeartRate')?.latest;
+  if (rhr) tile('pulse', 'Resting heart rate', `${Math.round(rhr.value)} bpm`, 'latest reading');
+  if (d.spo2) tile('wind', 'Blood oxygen', `${Math.round(d.spo2.latest.value)}%`, `lowest ${Math.round(d.spo2.lowest.value)}%`, { tone: spo2Level(d.spo2.latest.value) === 0 ? 'good' : 'warn' });
 
   const week = currentWalking()?.days.slice(-7).map((x) => x.steps ?? 0);
   const strip = week && week.some((v) => v > 0) ? el('div', 'hero-week', undefined, bars(week), el('span', 'sub', 'Last 7 days')) : null;
-  const hero = el('section', 'hero', undefined, ringBox, list);
+  const hero = el('section', 'hero', undefined, ringBox, head);
+  if (tiles.childElementCount) hero.append(tiles);
   if (strip) hero.append(strip);
   hero.setAttribute('data-go', 'activity');
   hero.setAttribute('role', 'link');
@@ -56,6 +89,11 @@ const HIGHLIGHTS: HealthDataType[] = ['heartRate', 'restingHeartRate', 'heartRat
 
 export function renderToday(d: AppData): Node[] {
   const nodes: Node[] = [homeHero(d)];
+  nodes.push(aiHomeCard(d, (id) => {
+    getBodyViewer(prefersReducedMotion).select(id);
+    bodyUi.selected = id;
+    document.querySelector('.home-hero')?.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }));
   const hero = heroCard(d);
   if (hero) nodes.push(hero);
 

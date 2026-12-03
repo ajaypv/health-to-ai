@@ -164,8 +164,14 @@ export async function estimateFromSearch(key: string, query: string): Promise<Fo
   return parseEstimate(text, sources);
 }
 
-/** Shrink a photo before upload: phones take 4000 px pictures, Gemini needs about 1000. */
-export async function photoToJpeg(file: File, maxSide = 1024): Promise<{ base64: string; dataUrl: string }> {
+/**
+ * Shrink a photo before upload: phones take 4000 px pictures and a 4 MB file, Gemini reads about 768 px well. Gemini counts an
+ * image of up to 768 x 768 as one 258-token tile, so the default size is also the cheapest one. Returns the sizes so the screen
+ * can show what was saved.
+ */
+export interface Packed { base64: string; dataUrl: string; bytes: number; originalBytes: number; width: number; height: number; tokens: number }
+
+export async function photoToJpeg(file: File, maxSide = 768, quality = 0.72): Promise<Packed> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((ok, bad) => {
@@ -176,11 +182,16 @@ export async function photoToJpeg(file: File, maxSide = 1024): Promise<{ base64:
     });
     const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
     const c = document.createElement('canvas');
-    c.width = Math.round(img.naturalWidth * scale);
-    c.height = Math.round(img.naturalHeight * scale);
-    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-    const dataUrl = c.toDataURL('image/jpeg', 0.82);
-    return { base64: dataUrl.slice(dataUrl.indexOf(',') + 1), dataUrl };
+    c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    const dataUrl = c.toDataURL('image/jpeg', quality);
+    const base64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+    const tiles = c.width <= 384 && c.height <= 384 ? 1 : Math.ceil(c.width / 768) * Math.ceil(c.height / 768);
+    return { base64, dataUrl, bytes: Math.round(base64.length * 0.75), originalBytes: file.size, width: c.width, height: c.height, tokens: tiles * 258 };
   } finally {
     URL.revokeObjectURL(url);
   }

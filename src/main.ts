@@ -18,6 +18,7 @@ import { initRecords } from './screens/recordsView';
 import { initReminders } from './core/reminders';
 import { renderSleep } from './screens/sleep';
 import { renderToday } from './screens/today';
+import { openAdd } from './sheets/addSheet';
 import { makeChatButton } from './sheets/chatSheet';
 import { makeExport, openCopySheet } from './sheets/copySheet';
 import { svg } from './ui/icons';
@@ -46,7 +47,7 @@ const splash = createLaunchSplash($<HTMLDialogElement>('launch-splash'));
 
 const screens = Object.fromEntries(TABS.map((t) => [t.id, document.querySelector<HTMLElement>(`[data-screen="${t.id}"]`)!])) as Record<TabId, HTMLElement>;
 const tabBar = $('tabs');
-const chatFab = makeChatButton();
+const chatFab = makeChatButton(openAdd);
 const scrollAt: Partial<Record<TabId, number>> = {};
 let lastLoadedAt = 0;
 let loading = false;

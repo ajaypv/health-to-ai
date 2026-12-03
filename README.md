@@ -43,6 +43,8 @@ All worked out on the phone from Health Connect data. They are estimates by this
 - **Log or ask**: a chat that turns text, a photo or a PDF into meals, medicines, doses and notes you check before saving. Uses your own Gemini key; on the free tier Google may use what you send, and every document upload asks first. No medical advice.
 - **Walking charts**: steps by hour for today and by day for 7 or 30 days against an editable goal, with average, best day, days on goal and streak. Charts by Chart.js and animation by Motion, both loaded on demand.
 - **Notion-style design**: flat white and black (dark mode: near-black), thin borders, no blur or ambient animation, so tab switches stay fast on older phones.
+- **Add menu and camera**: the + button opens four choices: photo of a meal (camera), prescription or report, type or ask, and AI summary. Photos are shrunk on the phone to 768 px first (one 258-token tile for Gemini).
+- **AI summary of the day**: one tap reads today's steps, food, sleep, heart, blood oxygen, stress and medicines together and returns a headline, three things to do next, what to watch, and body parts to look at, which glow on the 3D body. Kept for the day so it only costs tokens when asked.
 - All of it is included in **Copy for AI**.
 
 ## Blood oxygen (SpO2)

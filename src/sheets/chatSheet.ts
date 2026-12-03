@@ -1,5 +1,5 @@
 /**
- * "Log or ask": a chat that turns plain words, a photo or a document into things to save (a meal, a medicine, a dose, an injury).
+ * "Ask or log": a chat that turns plain words, a photo or a document into things to save (a meal, a medicine, a dose, an injury).
  * Every action is shown as a card the user can edit, and nothing is saved until Save is tapped. A document is sent only after
  * the user agrees on a notice that says where it goes.
  */
@@ -10,7 +10,8 @@ import { DEMO, el, errText } from '../core/util';
 import { chat, readDocument } from '../data/assistant';
 import type { Action, Turn } from '../data/assistant';
 import * as Food from '../data/food';
-import { GeminiError, apiKey, photoToJpeg } from '../data/gemini';
+import { GeminiError, apiKey, demoEstimate, estimateFromPhoto, photoToJpeg } from '../data/gemini';
+import type { Packed } from '../data/gemini';
 import { REGIONS } from '../data/nutrients';
 import type { RegionId } from '../data/nutrients';
 import * as R from '../data/records';
@@ -52,8 +53,10 @@ function fieldsFor(a: Action): Field[] {
 
 const HEADING: Record<Action['type'], string> = { log_meal: 'Log a meal', add_medication: 'Add to medicines', mark_dose_taken: 'Mark dose as taken', add_note: 'Add a health note' };
 
-export function openChat() {
-  const s = makeSheet('Log or ask');
+export type ChatStart = 'type' | 'meal' | 'doc';
+
+export function openChat(start: ChatStart = 'type') {
+  const s = makeSheet('Ask or log');
   const history: Turn[] = [];
   let doc: DocState | null = null;
   let busy = false;
@@ -78,7 +81,7 @@ export function openChat() {
   }
 
   // ---------- one editable card per action ----------
-  function card(a: Action, fromDoc: boolean): HTMLElement {
+  function card(a: Action, fromDoc: boolean, via?: 'photo'): HTMLElement {
     const values: Record<string, string> = {};
     const box = el('div', 'act-card');
     box.append(el('h5', undefined, HEADING[a.type]));
@@ -113,7 +116,7 @@ export function openChat() {
     save.addEventListener('click', async () => {
       save.disabled = true;
       try {
-        await commit(a.type, values, fromDoc);
+        await commit(a.type, values, fromDoc, via);
         haptics.tap();
         box.replaceChildren(el('p', 'sub saved', 'Saved.'));
       } catch (e) {
@@ -133,12 +136,12 @@ export function openChat() {
     return doc.saved;
   }
 
-  async function commit(type: Action['type'], v: Record<string, string>, fromDoc: boolean) {
+  async function commit(type: Action['type'], v: Record<string, string>, fromDoc: boolean, via?: 'photo') {
     const docId = await keepDoc(fromDoc);
     const source = docId ? 'document' : 'chat';
     const need = (x: string, what: string) => { if (!x.trim()) throw new Error(`Add ${what} first.`); return x.trim(); };
     if (type === 'log_meal') {
-      Food.addFood({ at: Date.now(), name: need(v.name, 'a name'), kcal: Number(v.calories) || 0, protein: Number(v.protein) || 0, carbs: Number(v.carbs) || 0, fat: Number(v.fat) || 0, source: 'chat' });
+      Food.addFood({ at: Date.now(), name: need(v.name, 'a name'), kcal: Number(v.calories) || 0, protein: Number(v.protein) || 0, carbs: Number(v.carbs) || 0, fat: Number(v.fat) || 0, source: via ?? 'chat' });
     } else if (type === 'add_medication') {
       const times = [...new Set((v.timesText ?? '').split(/[,\s]+/).filter((t) => /^\d{1,2}:\d{2}$/.test(t)).map((t) => t.padStart(5, '0')))].sort();
       R.addMedication({ name: need(v.name, 'a name'), kind: v.kind === 'supplement' ? 'supplement' : 'medicine', dose: v.dose.trim(), times, notes: v.notes.trim() || undefined, source, docId });
@@ -157,11 +160,11 @@ export function openChat() {
     requestRefresh();
   }
 
-  function show(reply: string, actions: Action[], fromDoc = false) {
+  function show(reply: string, actions: Action[], fromDoc = false, via?: 'photo') {
     history.push({ who: 'assistant', text: reply });
     const b = bubble('assistant', reply);
     for (const a of actions) {
-      const c = card(a, fromDoc);
+      const c = card(a, fromDoc, via);
       log.append(c);
       pop(c);
     }
@@ -191,20 +194,27 @@ export function openChat() {
   // ---------- composer ----------
   const input = el('input');
   input.type = 'text';
-  input.placeholder = 'I had two eggs and toast… / I take vitamin D…';
+  input.placeholder = 'I had two eggs and toast…';
   input.maxLength = 500;
   input.setAttribute('aria-label', 'Message');
   const send = el('button', 'icon-btn chat-send');
   send.type = 'button';
   send.setAttribute('aria-label', 'Send');
-  send.append(svg('check'));
-  const attach = el('label', 'icon-btn chat-attach');
-  attach.setAttribute('aria-label', 'Add a photo or PDF');
-  const file = el('input');
-  file.type = 'file';
-  file.accept = 'image/*,application/pdf';
-  file.hidden = true;
-  attach.append(svg('camera'), file);
+  send.append(svg('send'));
+  const picker = (label: string, ic: 'camera' | 'file', accept: string, capture: boolean) => {
+    const b = el('label', 'icon-btn chat-attach');
+    b.setAttribute('aria-label', label);
+    b.title = label;
+    const f = el('input');
+    f.type = 'file';
+    f.accept = accept;
+    if (capture) f.setAttribute('capture', 'environment');
+    f.hidden = true;
+    b.append(svg(ic), f);
+    return { b, f };
+  };
+  const cam = picker('Take a photo of a meal', 'camera', 'image/*', true);
+  const gal = picker('Choose a photo or PDF', 'file', 'image/*,application/pdf', false);
 
   async function ask(text: string) {
     if (busy || !text.trim()) return;
@@ -229,36 +239,68 @@ export function openChat() {
   send.addEventListener('click', () => { void ask(input.value); });
   input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') void ask(input.value); });
 
-  // A document is only sent after this notice is accepted, every time.
-  file.addEventListener('change', () => {
-    const f = file.files?.[0];
-    file.value = '';
-    if (!f || busy) return;
+  const kb = (n: number) => (n >= 1_048_576 ? `${(n / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+  /**
+   * A photo or file is only sent after this card is accepted, every time. Photos are shrunk first, on the phone: a 768 px picture
+   * is one 258-token tile for Gemini, where the original would be a 4 MB upload. The card says what was saved.
+   */
+  async function offer(f: File, kinds: ('meal' | 'doc')[]) {
+    if (busy) return;
     if (f.size > MAX_FILE) { toast('That file is over 10 MB. Try a smaller one or a photo of the page.'); return; }
+    const isImage = f.type.startsWith('image/');
     const box = el('div', 'act-card consent');
+    log.append(box);
+    let small: Packed | null = null;
+    if (isImage) {
+      box.append(el('p', 'sub', 'Making the photo smaller…'));
+      try { small = await photoToJpeg(f); } catch (e) { box.remove(); toast(errText(e)); return; }
+    }
+    box.replaceChildren();
+    if (small) {
+      const img = el('img', 'offer-img');
+      img.src = small.dataUrl;
+      img.alt = 'The photo you chose';
+      box.append(img, el('p', 'offer-save', `Shrunk from ${kb(small.originalBytes)} to ${kb(small.bytes)} on your phone. About ${small.tokens} tokens to read.`));
+    }
     box.append(
-      el('h5', undefined, `Send “${f.name || 'this file'}” to Google Gemini?`),
+      el('h5', undefined, 'Send this to Google Gemini?'),
       el('p', 'sub', FREE_TIER_NOTICE),
-      el('p', 'sub', 'You will see everything it finds and can edit it before anything is saved. The original stays on this phone only if you save something from it.'),
+      el('p', 'sub', 'You will see everything it finds and can edit it before anything is saved.'),
     );
     const row = el('div', 'sheet-actions');
-    const go = el('button', 'primary', 'Send and read it');
-    go.type = 'button';
     const no = el('button', 'secondary', 'Cancel');
     no.type = 'button';
     no.addEventListener('click', () => box.remove());
-    go.addEventListener('click', async () => {
-      box.remove();
-      const key = apiKey.get();
-      if (!key && !DEMO) { toast('Add your Gemini key first.'); return; }
-      busy = true;
-      bubble('you', `📎 ${f.name || 'Document'}`);
-      const wait = typing('Reading the document');
-      try {
+    const go = (label: string, kind: 'meal' | 'doc') => {
+      const b = el('button', 'primary', label);
+      b.type = 'button';
+      b.addEventListener('click', () => { box.remove(); void transmit(f, kind, small); });
+      return b;
+    };
+    for (const k of kinds) row.append(go(k === 'meal' ? 'Read it as a meal' : isImage ? 'Read it as a document' : 'Send and read it', k));
+    row.append(no);
+    box.append(row);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  async function transmit(f: File, kind: 'meal' | 'doc', small: Packed | null) {
+    const key = apiKey.get();
+    if (!key && !DEMO) { toast('Add your Gemini key first.'); return; }
+    busy = true;
+    const mine = bubble('you', kind === 'meal' ? 'Photo of a meal' : f.name || 'Document');
+    if (small) { const im = el('img', 'bubble-img'); im.src = small.dataUrl; im.alt = ''; mine.prepend(im); }
+    const wait = typing(kind === 'meal' ? 'Estimating the meal' : 'Reading the document');
+    try {
+      if (kind === 'meal') {
+        const est = DEMO && !key ? await demoEstimate(false, '') : await estimateFromPhoto(key, small!.base64, '');
+        wait.remove();
+        show(`${est.name}: about ${Math.round(est.calories)} kcal (${est.confidence} confidence). ${est.notes}`.trim(), [{ type: 'log_meal', name: est.name, calories: est.calories, protein: est.protein, carbs: est.carbs, fat: est.fat, when: '' }], false, 'photo');
+      } else {
         let base64: string;
         let mime = f.type;
         if (f.type.startsWith('image/')) {
-          base64 = (await photoToJpeg(f, 1600)).base64;
+          base64 = (await photoToJpeg(f, 1280, 0.8)).base64;
           mime = 'image/jpeg';
         } else {
           const buf = new Uint8Array(await f.arrayBuffer());
@@ -271,17 +313,20 @@ export function openChat() {
         doc = { file: f, summary: r.reply };
         wait.remove();
         show(r.reply, r.actions, true);
-      } catch (e) {
-        wait.classList.remove('typing');
-        wait.textContent = errText(e);
-      } finally {
-        busy = false;
       }
-    });
-    row.append(go, no);
-    box.append(row);
-    log.append(box);
-    log.scrollTop = log.scrollHeight;
+    } catch (e) {
+      wait.classList.remove('typing');
+      wait.textContent = errText(e);
+    } finally {
+      busy = false;
+    }
+  }
+
+  cam.f.addEventListener('change', () => { const f = cam.f.files?.[0]; cam.f.value = ''; if (f) void offer(f, ['meal']); });
+  gal.f.addEventListener('change', () => {
+    const f = gal.f.files?.[0];
+    gal.f.value = '';
+    if (f) void offer(f, f.type.startsWith('image/') ? ['meal', 'doc'] : ['doc']);
   });
 
   const hints = el('div', 'chat-hints');
@@ -295,25 +340,23 @@ export function openChat() {
   hint('A medicine I take', 'I take ');
   hint('I took my dose', 'I took my ');
   hint('Note an injury', 'I hurt my ');
-  const readDoc = el('button', undefined, 'Read a prescription');
-  readDoc.type = 'button';
-  readDoc.addEventListener('click', () => { hints.remove(); file.click(); });
-  hints.append(readDoc);
 
-  bubble('assistant', 'Tell me what you ate, the medicines or supplements you take, a dose you took, or an injury. You can also add a photo or PDF of a prescription or report.');
-  s.body.append(el('p', 'sub', FREE_TIER_NOTICE), keyRow, log, hints, el('div', 'chat-bar', undefined, attach, input, send));
+  bubble('assistant', 'Tell me what you ate, a medicine you take, a dose you took or an injury. Tap the camera to photograph a meal, or the file button for a prescription or report.');
+  s.body.append(keyRow, log, hints, el('div', 'chat-bar', undefined, cam.b, gal.b, input, send), el('p', 'sub chat-note', FREE_TIER_NOTICE));
   s.open();
-  setTimeout(() => input.focus(), 350);
+  if (start === 'meal') cam.f.click();
+  else if (start === 'doc') gal.f.click();
+  else setTimeout(() => input.focus(), 350);
 }
 
-/** The floating button that opens the chat from anywhere. */
-export function makeChatButton(): HTMLButtonElement {
+/** The floating button that opens the Add menu from anywhere. */
+export function makeChatButton(onClick: () => void): HTMLButtonElement {
   const b = el('button', 'fab');
   b.type = 'button';
   b.hidden = true;
-  b.setAttribute('aria-label', 'Log or ask');
-  b.append(svg('plus'), el('span', undefined, 'Log or ask'));
-  b.addEventListener('click', () => { haptics.tap(); openChat(); });
+  b.setAttribute('aria-label', 'Add');
+  b.append(svg('plus'), el('span', undefined, 'Add'));
+  b.addEventListener('click', () => { haptics.tap(); onClick(); });
   document.body.append(b);
   return b;
 }

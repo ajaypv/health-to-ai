@@ -5,7 +5,7 @@
 import {
   Activity, Bed, Bike, Brain, Camera, Candy, Check, CircleHelp, Copy, createElement, Droplet, Dumbbell, Ellipsis, Flame, Flower2,
   Footprints, Gauge, Heart, HeartPulse, House, Mountain, MapPin, Medal, Moon, PersonStanding, Percent, Plus, RefreshCw, Ruler,
-  Scale, Search, Thermometer, Timer, TrendingUp, Utensils, Beef, Waves, Wind, X, Zap, BatteryCharging, Trash2, Vibrate, Shield, Info, Maximize2,
+  Scale, Search, Thermometer, Timer, TrendingUp, Utensils, Beef, Waves, Wind, X, Zap, BatteryCharging, Trash2, Vibrate, Shield, Info, Maximize2, Sparkles, FileText, MessageSquare, Images, SendHorizontal,
 } from 'lucide';
 import type { IconNode } from 'lucide';
 import type { HealthDataType } from '@capgo/capacitor-health';
@@ -17,7 +17,7 @@ const ICONS = {
   pulse: HeartPulse, home: House, mountain: Mountain, pin: MapPin, medal: Medal, moon: Moon, walk: PersonStanding, percent: Percent,
   plus: Plus, refresh: RefreshCw, ruler: Ruler, scale: Scale, search: Search, thermo: Thermometer, timer: Timer, trend: TrendingUp,
   food: Utensils, meat: Beef, waves: Waves, wind: Wind, close: X, zap: Zap, battery: BatteryCharging, trash: Trash2, vibrate: Vibrate,
-  shield: Shield, info: Info, expand: Maximize2,
+  shield: Shield, info: Info, expand: Maximize2, sparkles: Sparkles, file: FileText, chat: MessageSquare, images: Images, send: SendHorizontal,
 } satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;
