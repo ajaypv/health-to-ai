@@ -1150,3 +1150,33 @@ button.ov-item { border: 0; width: 100%; font: inherit; color: inherit; }
 .pc .nring-c svg { border-radius: 8px; }
 .pc.small .nring-c svg { border-radius: 8px; }
 .hm-streak svg, .pc-ico { border-radius: 8px; }
+
+/* Home's Timeline: a card for each day joined by a line that runs red, amber, green with how the day went. */
+.home-view { margin: 4px 0 12px; }
+.tl-wrap { display: grid; gap: 10px; }
+.tl-legend { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; color: var(--muted); font-size: 0.78rem; font-weight: 600; }
+.tl-legend i { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--bad), var(--warn), var(--good)); }
+.tl { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.tl-month { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 8px 0 10px 56px; }
+.tl-month b { font-size: 1.05rem; font-weight: 800; }
+.tl-month span { color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+.tl-day { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: start; padding-bottom: 12px; }
+.tl-day::before { content: ''; position: absolute; left: 20px; top: 40px; bottom: -4px; width: 4px; border-radius: 2px; background: linear-gradient(var(--c), var(--n)); }
+.tl-day.last::before { display: none; }
+.tl-node { display: grid; justify-items: center; align-content: center; width: 44px; height: 44px; border-radius: 8px; background: var(--surface); box-shadow: 0 0 0 2px var(--c) inset; line-height: 1.05; }
+.tl-node small { font-size: 0.62rem; font-weight: 700; color: var(--muted); }
+.tl-node b { font-size: 0.95rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tl-node.quiet { box-shadow: 0 0 0 1px var(--line) inset; background: transparent; }
+.tl-day.quiet { padding-bottom: 6px; }
+.tl-day.quiet::before { top: 40px; background: var(--line); opacity: 0.7; }
+.tl-none { align-self: center; color: var(--muted); font-size: 0.86rem; }
+.tl-card { display: grid; gap: 8px; width: 100%; padding: 12px 14px 14px; border: 0; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); color: var(--text); font: inherit; text-align: left; }
+.tl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.tl-head b { font-size: 1rem; font-weight: 800; }
+.tl-sub { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+.tl-m { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 4px 10px; }
+.tl-ml { color: var(--muted); font-size: 0.78rem; font-weight: 700; }
+.tl-mv { font-size: 0.86rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; grid-column: 3; grid-row: 1; }
+.tl-mb { grid-column: 2; grid-row: 1; height: 8px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.tl-mb i { display: block; height: 100%; border-radius: 3px; }
+.tl-facts { color: var(--muted); font-size: 0.8rem; font-weight: 600; }

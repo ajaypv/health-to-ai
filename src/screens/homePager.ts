@@ -22,10 +22,12 @@ const r0 = (n: number) => Math.round(n).toLocaleString();
 const STRESS_COLORS = ['#2e9d6b', '#7fb83a', '#e5a00d', '#e03e3e'];
 
 /** What the Home pages show now: which day, and which page. Kept while the app is open, so a redraw does not jump back. */
-export const homeUi = { day: startOfDay(new Date()), page: 0 };
+export type HomeView = 'overview' | 'timeline';
+const savedView = (): HomeView => { try { return localStorage.getItem('h2ai.home.view') === 'timeline' ? 'timeline' : 'overview'; } catch { return 'overview'; } };
+export const homeUi = { day: startOfDay(new Date()), page: 0, view: savedView() as HomeView };
 
 const isToday = () => dayKey(homeUi.day) === dayKey(new Date());
-const mealsOf = (day: Date) => Food.inRange(day.getTime(), day.getTime() + DAY - 1);
+export const mealsOf = (day: Date) => Food.inRange(day.getTime(), day.getTime() + DAY - 1);
 
 export function streak(): number {
   const has = (x: Date) => mealsOf(x).length > 0;
@@ -36,7 +38,7 @@ export function streak(): number {
   return n;
 }
 
-function stepsOn(d: AppData, day: Date): number | null {
+export function stepsOn(d: AppData, day: Date): number | null {
   if (dayKey(day) === dayKey(new Date())) return d.byId.get('steps')?.today ?? currentWalking()?.days.find((x) => dayKey(x.date) === dayKey(day))?.steps ?? null;
   return currentWalking()?.days.find((x) => dayKey(x.date) === dayKey(day))?.steps ?? null;
 }

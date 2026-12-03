@@ -12,6 +12,7 @@ import { dayBrief, homeTools, moreDetails } from './dayBrief';
 import { dayPager, homeUi, mealList, streak, weekStrip } from './homePager';
 import { checkinCard } from '../ui/checkinCard';
 import { overviewRings } from './overview';
+import { homeViewToggle, timelineView } from './timeline';
 import { homeOrder, openHomeLayout } from '../ui/homeLayout';
 import type { HomeKey } from '../ui/homeLayout';
 import { nutritionCard } from './nutritionRings';
@@ -65,7 +66,8 @@ function buildMore(d: AppData): Node | null {
 export function renderToday(d: AppData): Node[] {
   // Calm by default: the day's read, the three numbers, the body. The rest is folded under "More details".
   // Which sections show, and in what order, is up to the person (Customise Home).
-  const nodes: Node[] = [weekStrip(d)];
+  if (homeUi.view === 'timeline') return [homeViewToggle(), timelineView(d)];
+  const nodes: Node[] = [homeViewToggle(), weekStrip(d)];
   const parts: Record<HomeKey, () => Node | null> = {
     rings: () => overviewRings(d),
     pager: () => dayPager(d),
@@ -93,7 +95,7 @@ export function renderToday(d: AppData): Node[] {
     tryCelebrate(0);
   }
 
-  if (nodes.length === 1) nodes.push(note('No data found in this range yet. Make sure your watch or fitness app is writing to Health Connect, then refresh.'));
+  if (nodes.length === 2) nodes.push(note('No data found in this range yet. Make sure your watch or fitness app is writing to Health Connect, then refresh.'));
   const edit = el('button', 'link-btn home-edit', 'Customise Home');
   edit.type = 'button';
   edit.addEventListener('click', openHomeLayout);
