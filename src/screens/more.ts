@@ -5,6 +5,7 @@ import { accessCard, section } from '../ui/components';
 import { icon } from '../ui/icons';
 import { foodNode } from './foodView';
 import { placesNode } from './placesView';
+import { recordsNode } from './recordsView';
 
 function settings(d: AppData | null): HTMLElement {
   const sw = el('input');
@@ -38,5 +39,5 @@ function settings(d: AppData | null): HTMLElement {
 }
 
 export function renderMore(d: AppData | null): Node[] {
-  return [placesNode(), foodNode(), settings(d)];
+  return [recordsNode(), foodNode(), placesNode(), settings(d)];
 }

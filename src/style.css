@@ -396,3 +396,17 @@ body[data-tab='more'] #rangeWrap { display: none !important; }
 .bd-block { display: grid; gap: 6px; margin-top: 8px; }
 .bd-block h5 { margin: 4px 0 0; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .body-full[open] { animation: none; } }
+
+/* ---------- records, reminders, forms in sheets ---------- */
+.fld { display: grid; gap: 6px; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.fld input, .fld select { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 1rem; font-weight: 500; }
+.sheet input[type='time'], .sheet input[type='date'], .sheet select { min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 1rem; }
+.time-row { display: flex; align-items: center; gap: 8px; }
+.time-row input { flex: 1; }
+.time-grid { display: grid; gap: 8px; margin-top: 10px; }
+.time-cell { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.9rem; }
+.time-cell span { flex: 1; }
+.time-cell input[type='time'] { min-height: 40px; }
+.link-btn { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 700; text-decoration: underline; }
+.dose-strip .sheet-actions .primary, .dose-strip .sheet-actions .secondary { min-height: 44px; }
+.stack { display: grid; gap: 10px; }

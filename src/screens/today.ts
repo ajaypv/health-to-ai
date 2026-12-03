@@ -9,6 +9,7 @@ import { stressCard } from '../ui/stress';
 import { foodMini } from './foodView';
 import { homeHero } from './homeHero';
 import { placesMini } from './placesView';
+import { doseStrip } from './recordsView';
 
 const GOAL_STEPS = 10_000;
 const metricById = new Map(METRICS.map((m) => [m.id, m]));
@@ -47,6 +48,8 @@ export function renderToday(d: AppData): Node[] {
   if (hero) nodes.push(hero);
 
   const grid = el('div', 'grid');
+  const dose = doseStrip();
+  if (dose) grid.append(dose);
   const sleep = lastSleepCard(d.sleep, true);
   if (sleep) { sleep.dataset.g = 'sleep'; sleep.classList.add('wide'); grid.append(linkTo(sleep, 'sleep', 'Sleep details')); }
   const rec = recoveryDetail(d);

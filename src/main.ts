@@ -13,6 +13,8 @@ import { renderHeart } from './screens/heart';
 import { renderMore } from './screens/more';
 import { bodyFullOpen } from './screens/homeHero';
 import { initPlaces } from './screens/placesView';
+import { initRecords } from './screens/recordsView';
+import { initReminders } from './core/reminders';
 import { renderSleep } from './screens/sleep';
 import { renderToday } from './screens/today';
 import { makeExport, openCopySheet } from './sheets/copySheet';
@@ -212,6 +214,8 @@ async function init() {
   paintTabs();
   initFood();
   initPlaces();
+  initRecords();
+  void initReminders();
   const availability = await Health.isAvailable();
   if (!availability.available) {
     const note = $('unavailable');
