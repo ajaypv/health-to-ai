@@ -16,6 +16,7 @@ import { REGIONS } from '../data/nutrients';
 import type { RegionId } from '../data/nutrients';
 import * as R from '../data/records';
 import { svg } from '../ui/icons';
+import { mealEditor } from '../ui/mealEditor';
 import { pop } from '../ui/motion';
 import { makeSheet } from '../ui/sheet';
 
@@ -293,9 +294,21 @@ export function openChat(start: ChatStart = 'type') {
     const wait = typing(kind === 'meal' ? 'Estimating the meal' : 'Reading the document');
     try {
       if (kind === 'meal') {
-        const est = DEMO && !key ? await demoEstimate(false, '') : await estimateFromPhoto(key, small!.base64, '');
+        // The wait is shown in steps, so it reads as progress.
+        const steps = ['Looking at the photo…', 'Separating ingredients…', 'Breaking down macros…', 'Adding it up…'];
+        let n = 0;
+        const lab = el('span', 'typing-label', steps[0]);
+        wait.append(lab);
+        const tick = setInterval(() => { n = Math.min(steps.length - 1, n + 1); lab.textContent = steps[n]; }, 1500);
+        let est;
+        try { est = DEMO && !key ? await demoEstimate(false, '') : await estimateFromPhoto(key, small!.base64, ''); } finally { clearInterval(tick); }
         wait.remove();
-        show(`${est.name}: about ${Math.round(est.calories)} kcal (${est.confidence} confidence). ${est.notes}`.trim(), [{ type: 'log_meal', name: est.name, calories: est.calories, protein: est.protein, carbs: est.carbs, fat: est.fat, when: '' }], false, 'photo');
+        history.push({ who: 'assistant', text: `Meal photo: ${est.name}, about ${Math.round(est.calories)} kcal.` });
+        bubble('assistant', `${est.name}: about ${Math.round(est.calories)} kcal (${est.confidence} confidence). Change an amount if it is off, then save.`);
+        const card = mealEditor(est);
+        log.append(card);
+        pop(card);
+        log.scrollTop = log.scrollHeight;
       } else {
         let base64: string;
         let mime = f.type;

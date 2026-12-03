@@ -45,6 +45,7 @@ All worked out on the phone from Health Connect data. They are estimates by this
 - **Notion-style design**: flat white and black (dark mode: near-black), thin borders, no blur or ambient animation, so tab switches stay fast on older phones.
 - **Add menu and camera**: the + button opens four choices: photo of a meal (camera), prescription or report, type or ask, and AI summary. Photos are shrunk on the phone to 768 px first (one 258-token tile for Gemini).
 - **AI summary of the day**: one tap reads today's steps, food, sleep, heart, blood oxygen, stress and medicines together and returns a headline, three things to do next, what to watch, and body parts to look at, which glow on the 3D body. Kept for the day so it only costs tokens when asked.
+- **Calories and macro rings, editable meal photo**: Home shows calories left and protein, carbs and fat against targets from an editable calorie goal. A meal photo comes back as ingredients with amounts you can change (¼ to 3x); totals update before you save. Inspired by a teardown of a similar app, in our own style: docs/cal-ai-teardown.md.
 - All of it is included in **Copy for AI**.
 
 ## Blood oxygen (SpO2)

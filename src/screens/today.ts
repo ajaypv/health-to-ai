@@ -5,7 +5,9 @@ import type { AppData } from '../data/health';
 import { METRICS, fmtMinutes } from '../data/metrics';
 import { LEVELS, levelOf } from '../data/stress';
 import { spo2Level } from '../data/spo2';
+import { requestRefresh } from '../core/ui';
 import { aiHomeCard } from './aiSummary';
+import { nutritionCard } from './nutritionRings';
 import { getBodyViewer } from '../ui/bodyViewer';
 import { bars, lastSleepCard, linkTo, metricCard, note, section } from '../ui/components';
 import { countUp } from '../ui/motion';
@@ -94,6 +96,7 @@ export function renderToday(d: AppData): Node[] {
     bodyUi.selected = id;
     document.querySelector('.home-hero')?.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }));
+  nodes.push(nutritionCard(requestRefresh));
   const hero = heroCard(d);
   if (hero) nodes.push(hero);
 

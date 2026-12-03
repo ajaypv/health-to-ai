@@ -592,3 +592,50 @@ h1 { font-size: 1.9rem; letter-spacing: -0.03em; }
 @media (prefers-reduced-motion: reduce) { .ai-busy i { animation: none; } }
 
 .chat-log { max-height: 54dvh; }
+
+/* ---------- calories and macro rings, editable meal ---------- */
+.nutri-card { gap: 12px; }
+.nutri-card .card-head { margin-bottom: 0; }
+.nutri-card .card-head .link-btn { margin-left: auto; }
+.nutri-top { display: flex; align-items: center; gap: 22px; }
+.nutri-side { display: grid; gap: 12px; }
+.nutri-side b { display: block; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.nutri-side span { font-size: 0.76rem; font-weight: 600; color: var(--muted); }
+.nring { position: relative; flex: none; }
+.nring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.nring circle { fill: none; }
+.nring .track { stroke: var(--surface-2); }
+.nring .fill { stroke: var(--tone); stroke-linecap: round; transition: stroke-dashoffset 0.9s var(--ease-out); }
+.nring-c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.1; }
+.nring-c b { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.nring-c span { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+.nmacros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.nmacro { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.nmacro .nring-c b { font-size: 0.82rem; }
+.nmacro span { font-size: 0.8rem; font-weight: 700; margin-top: 4px; }
+.nmacro small { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+
+.typing-label { margin-left: 8px; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+.meal-edit { gap: 10px; }
+.me-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.me-head h4 { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+.me-total { display: grid; justify-items: end; line-height: 1; }
+.me-total b { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.me-total span { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+.me-macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.me-macro { display: grid; padding: 8px; border-radius: 8px; background: var(--surface-2); text-align: center; }
+.me-macro b { font-size: 0.95rem; font-weight: 700; }
+.me-macro span { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+.me-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.me-list li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.me-list li.off { opacity: 0.45; }
+.me-list b { display: block; font-size: 0.92rem; font-weight: 600; }
+.me-list small { display: block; font-size: 0.74rem; color: var(--muted); }
+.me-k { font-size: 0.82rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
+.me-stepper { display: flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 99px; }
+.me-stepper span { min-width: 28px; text-align: center; font-weight: 700; font-size: 0.86rem; }
+.me-step { width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: var(--text); font-size: 1.2rem; font-weight: 600; }
+.me-step:disabled { opacity: 0.3; }
+.me-step:active:not(:disabled) { background: var(--surface-2); }
+.me-list .grow { flex: 1; min-width: 0; }
+.me-k { min-width: 62px; text-align: right; }
