@@ -7,6 +7,7 @@ import { icon } from '../ui/icons';
 import { recoveryDetail, trendCards } from '../ui/insights';
 import { stressCard } from '../ui/stress';
 import { foodMini } from './foodView';
+import { homeHero } from './homeHero';
 import { placesMini } from './placesView';
 
 const GOAL_STEPS = 10_000;
@@ -41,7 +42,7 @@ function heroCard(d: AppData): HTMLElement | null {
 const HIGHLIGHTS: HealthDataType[] = ['heartRate', 'restingHeartRate', 'heartRateVariability', 'oxygenSaturation'];
 
 export function renderToday(d: AppData): Node[] {
-  const nodes: Node[] = [];
+  const nodes: Node[] = [homeHero(d)];
   const hero = heroCard(d);
   if (hero) nodes.push(hero);
 
@@ -68,6 +69,6 @@ export function renderToday(d: AppData): Node[] {
     nodes.push(section('today', '30-day trends', tg));
   }
 
-  if (!nodes.length) nodes.push(note('No data found in this range yet. Make sure your watch or fitness app is writing to Health Connect, then refresh.'));
+  if (nodes.length === 1) nodes.push(note('No data found in this range yet. Make sure your watch or fitness app is writing to Health Connect, then refresh.'));
   return nodes;
 }

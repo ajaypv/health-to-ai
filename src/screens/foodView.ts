@@ -1,7 +1,8 @@
+import { registerAction } from '../core/actions';
 import { haptics } from '../core/haptics';
 import { app, rangeFrom } from '../core/store';
 import { requestRefresh, toast } from '../core/ui';
-import { $, DAY, DEMO, dateTime, dayKey, el, errText, r0, show, startOfDay } from '../core/util';
+import { $, DAY, DEMO, EMPTY, dateTime, dayKey, el, errText, r0, show, startOfDay } from '../core/util';
 import * as Food from '../data/food';
 import { GeminiError, apiKey, demoEstimate, estimateFromPhoto, estimateFromSearch, modelOverride, photoToJpeg } from '../data/gemini';
 import type { FoodEstimate } from '../data/gemini';
@@ -94,8 +95,10 @@ export function foodNode(): HTMLElement {
 }
 
 export function initFood() {
-  if (DEMO) Food.seedDemoFood();
+  if (DEMO && !EMPTY) Food.seedDemoFood();
+  else if (DEMO) Food.skipPersist();
   else Food.loadFood();
+  registerAction('log-meal', () => openFood(false));
 }
 
 // ---------- the "Add food" sheet ----------

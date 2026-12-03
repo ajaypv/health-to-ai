@@ -1,8 +1,12 @@
 import { Capacitor } from '@capacitor/core';
 
 export const NATIVE = Capacitor.isNativePlatform();
-/** `?demo` in a desktop browser swaps in fake data so the screens can be previewed. Never used on Android. */
-export const DEMO = !NATIVE && new URLSearchParams(location.search).has('demo');
+/**
+ * `?demo` in a desktop browser swaps in fake data so the screens can be previewed, and `?demo&empty` previews a connected phone with
+ * nothing in it yet. Development only: production builds have no way to turn it on, and Android never does.
+ */
+export const DEMO = import.meta.env.DEV && !NATIVE && new URLSearchParams(location.search).has('demo');
+export const EMPTY = DEMO && new URLSearchParams(location.search).has('empty');
 
 export const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 export const show = (e: HTMLElement, on: boolean) => { e.hidden = !on; };

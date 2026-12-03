@@ -3,6 +3,7 @@
  * It lets you preview and test the screen on a computer. The Android app never uses it.
  */
 import type { Health } from '@capgo/capacitor-health';
+import { EMPTY } from '../core/util';
 
 type Api = typeof Health;
 type Samples = Awaited<ReturnType<Api['readSamples']>>['samples'];
@@ -50,6 +51,7 @@ export const demoHealth: Pick<Api, 'isAvailable' | 'checkAuthorization' | 'reque
   },
 
   async queryAggregated(o) {
+    if (EMPTY) return { samples: [] };
     const start = new Date(o.startDate ?? Date.now() - DAY);
     const end = new Date(o.endDate ?? Date.now());
     const now = new Date();
@@ -91,6 +93,7 @@ export const demoHealth: Pick<Api, 'isAvailable' | 'checkAuthorization' | 'reque
   },
 
   async readSamples(o) {
+    if (EMPTY) return { samples: [] };
     const now = new Date();
     const start = +new Date(o.startDate ?? now.getTime() - DAY);
     const samples: Samples = [];
@@ -167,6 +170,7 @@ export const demoHealth: Pick<Api, 'isAvailable' | 'checkAuthorization' | 'reque
   },
 
   async queryWorkouts() {
+    if (EMPTY) return { workouts: [] };
     const now = Date.now();
     const mk = (hoursAgo: number, mins: number, type: 'running', km: number, kcal: number) => ({
       workoutType: type, duration: mins * 60, totalDistance: km * 1000, totalEnergyBurned: kcal,

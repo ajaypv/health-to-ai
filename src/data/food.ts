@@ -44,6 +44,9 @@ export const inRange = (from: number, to: number) => entries.filter((e) => e.at 
 const sum = (list: FoodEntry[], k: 'kcal' | 'protein' | 'carbs' | 'fat') => list.reduce((a, e) => a + e[k], 0);
 export const totalsOf = (list: FoodEntry[]) => ({ kcal: sum(list, 'kcal'), protein: sum(list, 'protein'), carbs: sum(list, 'carbs'), fat: sum(list, 'fat') });
 
+/** Demo mode keeps nothing on disk. */
+export function skipPersist() { persist = false; }
+
 export function seedDemoFood() {
   persist = false;
   const H = 3_600_000;

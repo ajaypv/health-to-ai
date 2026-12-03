@@ -6,8 +6,8 @@
  * once and moved back into the page each time.
  */
 import {
-  AmbientLight, Box3, BufferAttribute, BufferGeometry, DirectionalLight, MathUtils, Mesh, MeshStandardMaterial,
-  PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer,
+  AmbientLight, Box3, BufferAttribute, BufferGeometry, DirectionalLight, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  PerspectiveCamera, PlaneGeometry, Raycaster, Scene, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -20,8 +20,10 @@ export interface RegionLook {
   color: string;
   /** 0 to 1: how strongly it glows. */
   glow: number;
-  /** Breathe in and out to draw the eye (a focus area). */
+  /** Breathe in and out to draw the eye (a focus area, or a beacon on a part with no data). */
   pulse: boolean;
+  /** No data behind this part: drawn as a faint outline. */
+  dim?: boolean;
 }
 
 interface Manifest {
@@ -60,6 +62,8 @@ export interface BodyViewer {
   setLooks(looks: Partial<Record<ViewRegion, RegionLook>>): void;
   select(region: ViewRegion | null): void;
   onPick(cb: (region: ViewRegion | null) => void): void;
+  /** The first-open show: the body turns in, a scan line sweeps head to toe and each part lights as it passes. */
+  playIntro(): void;
 }
 
 interface Slot {
@@ -69,6 +73,8 @@ interface Slot {
   opacity: number;
   center: Vector3;
   radius: number;
+  /** Top of the part, for the scan line. */
+  top: number;
 }
 
 let viewer: BodyViewer | null = null;
@@ -86,7 +92,7 @@ function createViewer(reducedMotion: () => boolean): BodyViewer {
   let selected: ViewRegion | null = null;
   const slots = new Map<ViewRegion, Slot>();
   // Filled in once the model has loaded; the methods below call through it.
-  const flyApi: { flyTo: () => void } = { flyTo: () => {} };
+  const flyApi: { flyTo: () => void; intro: () => void } = { flyTo: () => {}, intro: () => {} };
   // Looks given before the model has loaded are applied as soon as it has.
   let pending: Partial<Record<ViewRegion, RegionLook>> = {};
 
@@ -126,6 +132,11 @@ function createViewer(reducedMotion: () => boolean): BodyViewer {
     const { min, size } = manifest.bbox;
     const bodyCenter = new Vector3(min[0] + size[0] / 2, min[1] + size[1] / 2, min[2] + size[2] / 2);
 
+    // The parts hang off one group so the whole body can turn during the intro.
+    const bodyGroup = new Group();
+    bodyGroup.position.copy(bodyCenter);
+    scene.add(bodyGroup);
+
     for (const r of manifest.regions) {
       const g = new BufferGeometry();
       g.setAttribute('position', new BufferAttribute(new Uint16Array(bin, r.pos, r.vertexCount * 3), 3, true));
@@ -135,15 +146,27 @@ function createViewer(reducedMotion: () => boolean): BodyViewer {
       const mesh = new Mesh(g, material);
       // Positions are stored as 16-bit fractions of the whole body's box; this puts them back in metres.
       mesh.scale.set(size[0], size[1], size[2]);
-      mesh.position.set(min[0], min[1], min[2]);
+      mesh.position.set(min[0] - bodyCenter.x, min[1] - bodyCenter.y, min[2] - bodyCenter.z);
       mesh.renderOrder = LAYER[r.id].shell ? 2 : 1;
       mesh.userData.region = r.id;
       mesh.visible = false;
-      scene.add(mesh);
+      bodyGroup.add(mesh);
       const box = new Box3(new Vector3(...r.bounds[0]), new Vector3(...r.bounds[1]));
       const radius = box.getSize(new Vector3()).length() / 2;
-      slots.set(r.id, { mesh, material, look: { color: '#94a3b8', glow: 0, pulse: false }, opacity: 0, center: new Vector3(...r.center), radius });
+      slots.set(r.id, { mesh, material, look: { color: '#94a3b8', glow: 0, pulse: false }, opacity: 0, center: new Vector3(...r.center), radius, top: r.bounds[1][1] });
     }
+
+    // The scan line of the intro.
+    const scan = new Mesh(new PlaneGeometry(1.1, 0.012), new MeshBasicMaterial({ color: '#2dd4bf', transparent: true, opacity: 0.9, depthTest: false }));
+    scan.renderOrder = 5;
+    scan.visible = false;
+    scene.add(scan);
+    let intro: number | null = null;
+    flyApi.intro = () => {
+      if (!reducedMotion()) intro = performance.now();
+    };
+    const INTRO_SECONDS = 3.1;
+    const ease = (x: number) => 1 - Math.pow(1 - x, 3);
 
     const controls = new OrbitControls(camera, canvas);
     controls.enablePan = false;
@@ -220,19 +243,33 @@ function createViewer(reducedMotion: () => boolean): BodyViewer {
       }
       controls.update();
 
+      const ti = intro === null ? 99 : (now - intro) / 1000;
+      const introOn = ti < INTRO_SECONDS;
+      if (!introOn) intro = null;
+      bodyGroup.rotation.y = introOn ? -(1 - ease(Math.min(1, ti / 1.5))) * 1.2 : 0;
+      const sweep = Math.min(1, Math.max(0, (ti - 0.5) / 2));
+      const scanY = min[1] + size[1] - sweep * size[1];
+      scan.visible = introOn && sweep > 0 && sweep < 1;
+      scan.position.set(bodyCenter.x, scanY, bodyCenter.z + 0.2);
+
       for (const [id, s] of slots) {
         const layer = LAYER[id];
-        const target = selected === null ? layer.rest : id === selected ? (SELECTED_OPACITY[id] ?? 1) : layer.shell ? 0.04 : 0.13;
+        const faint = selected === null && s.look.dim === true;
+        const target = faint ? (layer.shell ? 0.04 : 0.2) : selected === null ? layer.rest : id === selected ? (SELECTED_OPACITY[id] ?? 1) : layer.shell ? 0.04 : 0.13;
         s.opacity += (target - s.opacity) * 0.16;
         const pulsing = s.look.pulse && !calm && (selected === null || id === selected);
         const wave = pulsing ? 0.5 + 0.5 * Math.sin(t * 2.4) : 0;
         const dimmed = selected !== null && id !== selected;
         const glow = dimmed ? 0 : s.look.glow;
         const m = s.material;
-        m.emissiveIntensity = glow * 0.5 + (pulsing ? wave * 0.55 : 0) + (id === selected ? 0.25 : 0);
+        // During the intro a part is hidden until the scan line reaches it, and flashes as the line passes.
+        const edge = layer.shell ? s.top - 0.02 : s.center.y;
+        const reveal = introOn ? Math.min(1, Math.max(0, (edge - scanY) / 0.12)) : 1;
+        const flash = introOn && !layer.shell ? Math.max(0, 1 - Math.abs(s.center.y - scanY) / 0.14) * 0.7 : 0;
+        m.emissiveIntensity = glow * 0.5 + (pulsing ? wave * 0.55 : 0) + (id === selected ? 0.25 : 0) + flash;
         // A see-through region that needs attention breathes in opacity as well, or its pulse would never be seen.
-        const bump = layer.shell && pulsing && !dimmed ? wave * 0.26 : 0;
-        m.opacity = Math.min(1, Math.max(0, s.opacity + bump));
+        const bump = pulsing && !dimmed ? wave * (layer.shell ? 0.26 : faint ? 0.4 : 0) : 0;
+        m.opacity = Math.min(1, Math.max(0, s.opacity + bump)) * reveal;
         m.depthWrite = m.opacity > 0.9;
         s.mesh.visible = m.opacity > 0.012;
       }
@@ -297,6 +334,9 @@ function createViewer(reducedMotion: () => boolean): BodyViewer {
     },
     onPick(cb) {
       pickCb = cb;
+    },
+    playIntro() {
+      flyApi.intro();
     },
   };
   void ready

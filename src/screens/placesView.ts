@@ -1,6 +1,6 @@
 import { rangeFrom } from '../core/store';
 import { requestRefresh, toast } from '../core/ui';
-import { $, DEMO, NATIVE, el, errText, time } from '../core/util';
+import { $, DEMO, EMPTY, NATIVE, el, errText, time } from '../core/util';
 import { haptics } from '../core/haptics';
 import * as Places from '../data/places';
 import { fmtMinutes } from '../data/metrics';
@@ -134,7 +134,7 @@ async function enablePlaces() {
 
 /** Called once at launch: load saved places and resume tracking if it was on. */
 export function initPlaces() {
-  if (DEMO) { Places.seedDemo(); return; }
+  if (DEMO) { if (!EMPTY) Places.seedDemo(); return; }
   Places.load();
   // Resume tracking after the app was closed. Needs the app in the foreground, which it is right now.
   if (Places.state.enabled && NATIVE) void Places.startTracking(requestRefresh, (m) => toast(m)).catch(() => { /* shown as off */ });

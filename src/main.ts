@@ -6,11 +6,12 @@ import type { TabId } from './core/store';
 import { ACCESS_EVENT, REFRESH_EVENT, setStatus, toast } from './core/ui';
 import { $, DEMO, el, errText, prefersReducedMotion, show } from './core/util';
 import { Health, READ_TYPES, fetchAll } from './data/health';
+import { loadWeek } from './data/week';
 import { renderActivity } from './screens/activity';
-import { renderBody } from './screens/bodyView';
 import { initFood } from './screens/foodView';
 import { renderHeart } from './screens/heart';
 import { renderMore } from './screens/more';
+import { bodyFullOpen } from './screens/homeHero';
 import { initPlaces } from './screens/placesView';
 import { renderSleep } from './screens/sleep';
 import { renderToday } from './screens/today';
@@ -24,7 +25,6 @@ const TABS: { id: TabId; label: string; icon: IconName }[] = [
   { id: 'heart', label: 'Heart', icon: 'pulse' },
   { id: 'sleep', label: 'Sleep', icon: 'moon' },
   { id: 'activity', label: 'Activity', icon: 'activity' },
-  { id: 'body', label: 'Body', icon: 'walk' },
   { id: 'more', label: 'More', icon: 'more' },
 ];
 
@@ -67,7 +67,7 @@ function setTab(id: TabId) {
   scrollAt[app.tab] = window.scrollY;
   const apply = () => {
     app.tab = id;
-    if (id === 'body') renderScreen('body');
+    if (id === 'today') renderScreen('today');
     paintTabs();
     window.scrollTo(0, scrollAt[id] ?? 0);
   };
@@ -79,7 +79,7 @@ function setTab(id: TabId) {
 
 // ---------- drawing ----------
 const RENDER: Record<Exclude<TabId, 'more'>, (d: NonNullable<typeof app.data>) => Node[]> = {
-  today: renderToday, heart: renderHeart, sleep: renderSleep, activity: renderActivity, body: renderBody,
+  today: renderToday, heart: renderHeart, sleep: renderSleep, activity: renderActivity,
 };
 
 function renderScreen(id: TabId, animate = false) {
@@ -112,7 +112,7 @@ async function loadAll() {
   else $('content').dataset.busy = 'true';
 
   try {
-    const d = await fetchAll(app.allowed, app.days);
+    const [d] = await Promise.all([fetchAll(app.allowed, app.days), loadWeek(app.allowed)]);
     app.data = d;
     app.exportData = makeExport(d);
     renderAll(first);
@@ -181,7 +181,7 @@ document.addEventListener(REFRESH_EVENT, () => {
   requestAnimationFrame(() => {
     redrawQueued = false;
     if (app.exportData && app.data) app.exportData = makeExport(app.data);
-    renderScreen('today');
+    if (!bodyFullOpen()) renderScreen('today');
     renderScreen('more');
   });
 });
