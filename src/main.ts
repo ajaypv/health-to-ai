@@ -4,7 +4,7 @@ import { haptics } from './core/haptics';
 import { app } from './core/store';
 import type { TabId } from './core/store';
 import { ACCESS_EVENT, REFRESH_EVENT, setStatus, toast } from './core/ui';
-import { $, DEMO, NATIVE, el, errText, prefersReducedMotion, show } from './core/util';
+import { $, DEMO, NATIVE, el, errText, show } from './core/util';
 import { Health, READ_TYPES, fetchAll } from './data/health';
 import { loadWalking } from './data/walking';
 import { loadWeek } from './data/week';
@@ -81,14 +81,11 @@ function setTab(id: TabId) {
   scrollAt[app.tab] = window.scrollY;
   const apply = () => {
     app.tab = id;
-    if (id === 'today') renderScreen('today');
     paintTabs();
     window.scrollTo(0, scrollAt[id] ?? 0);
   };
   haptics.select();
-  const start = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition;
-  if (start && !prefersReducedMotion()) start.call(document, apply);
-  else apply();
+  apply();
 }
 
 // ---------- drawing ----------
