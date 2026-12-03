@@ -41,6 +41,7 @@ All worked out on the phone from Health Connect data. They are estimates by this
 - **Home body**: a 3D body at the top of Home. Coloured parts have data behind them (meals, steps and workouts, sleep, health notes); faint outlines have none, and a blue beacon shows where the best next step would add something. Layers for Overview, Nutrition, Activity, Recovery and Notes, and a full-size view with the reasons. Vitamins and minerals are estimated from meal names using a small built-in food table (rough values), so treat it as educational, not medical advice. 3D anatomy: BodyParts3D (CC BY 4.0), see `public/models/ATTRIBUTION.md`.
 - **Medicines, notes and reminders**: track medicines and supplements with dose reminders (Taken, Snooze, Skip), injuries and conditions that mark the body, and optional meal nudges. Android local notifications; nothing leaves the phone.
 - **Log or ask**: a chat that turns text, a photo or a PDF into meals, medicines, doses and notes you check before saving. Uses your own Gemini key; on the free tier Google may use what you send, and every document upload asks first. No medical advice.
+- **Walking charts**: steps by hour for today and by day for 7 or 30 days against an editable goal, with average, best day, days on goal and streak. Charts by Chart.js and animation by Motion, both loaded on demand.
 - All of it is included in **Copy for AI**.
 
 ## Blood oxygen (SpO2)
