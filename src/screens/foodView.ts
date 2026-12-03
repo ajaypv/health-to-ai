@@ -89,7 +89,7 @@ export function foodNode(): HTMLElement {
     keyRow.append(rm);
   }
   sec.append(el('details', 'more', undefined, el('summary', undefined, 'Food settings'),
-    el('p', undefined, 'Calories are estimated by Google Gemini with your own free API key, saved only on this phone. Estimates are approximate.'), keyRow));
+    el('p', undefined, 'Calories are estimated by Google Gemini with your own free API key from aistudio.google.com/apikey, saved only on this phone. On the free plan Google may use what you send, including photos, to improve its products, and people may read it, so avoid photos of other people or anything private. Estimates are approximate.'), keyRow));
   return sec;
 }
 

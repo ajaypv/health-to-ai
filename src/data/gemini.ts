@@ -3,10 +3,13 @@
  * The API key is the user's own, saved only in this phone's local storage. Photos and text go to Google.
  */
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
-/** Newest first. The first one the key can use is picked; "Model" in the food settings overrides it. */
+/**
+ * Cheapest first, because the free tier has the most room on Flash-Lite and a benchmark found it nearly as accurate as Flash
+ * for food photos. The first one the key can use is picked; "Model" in the food settings overrides it.
+ */
 const PREFERRED = [
-  'gemini-4-hydrogen', 'gemini-4-argon', 'gemini-3.8-flash', 'gemini-3.6-flash',
-  'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash',
+  'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite',
+  'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash',
 ];
 
 const KEY_KEY = 'h2ai.gemini.key';
@@ -59,7 +62,7 @@ async function http(path: string, key: string, body?: unknown, extra: Record<str
   try { json = JSON.parse(text); } catch { /* not JSON */ }
   if (!res.ok) {
     const msg: string = json?.error?.message ?? text.slice(0, 200);
-    if (res.status === 429) throw new GeminiError('Free limit reached. Wait a minute, or try again tomorrow.', 429);
+    if (res.status === 429) throw new GeminiError('Free limit reached. Wait a minute, or try again tomorrow (the daily limit resets at midnight Pacific time).', 429);
     if (res.status === 400 && /api key/i.test(msg)) throw new GeminiError('That API key was not accepted. Check it and try again.', 400);
     if (res.status === 403) throw new GeminiError('This key is not allowed to use Gemini. Create a new key at aistudio.google.com/apikey.', 403);
     throw new GeminiError(msg || `Request failed (${res.status})`, res.status);
