@@ -410,3 +410,22 @@ body[data-tab='more'] #rangeWrap { display: none !important; }
 .link-btn { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 700; text-decoration: underline; }
 .dose-strip .sheet-actions .primary, .dose-strip .sheet-actions .secondary { min-height: 44px; }
 .stack { display: grid; gap: 10px; }
+
+/* ---------- chat ---------- */
+.fab { position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 19; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 14px; border: 0; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 0.92rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); transition: transform 0.15s var(--ease-out); }
+.fab:active { transform: scale(0.95); }
+.fab[hidden] { display: none; }
+.fab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.chat-log { display: grid; gap: 8px; align-content: start; max-height: 48dvh; min-height: 120px; overflow-y: auto; padding: 4px 2px; }
+.bubble { max-width: 88%; padding: 10px 13px; border-radius: 16px; font-size: 0.92rem; line-height: 1.4; background: var(--surface-2); }
+.bubble.you { justify-self: end; background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+.act-card { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.act-card h5 { margin: 0; font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.act-card .fld input, .act-card .fld select { min-height: 44px; }
+.act-card .sheet-actions .primary, .act-card .sheet-actions .secondary { min-height: 44px; }
+.act-card .saved { margin: 0; font-weight: 700; color: var(--accent); }
+.act-card.consent { border-color: var(--accent); }
+.chat-bar { display: flex; align-items: center; gap: 8px; }
+.chat-bar input[type='text'] { flex: 1; min-width: 0; }
+.chat-attach, .chat-send { flex: none; cursor: pointer; }
+.chat-key { display: grid; gap: 8px; }

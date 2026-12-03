@@ -5,11 +5,8 @@
  * Kept as one long-lived viewer: the screen re-renders often, but making a WebGL context is slow, so the canvas is created
  * once and moved back into the page each time.
  */
-import {
-  AmbientLight, Box3, BufferAttribute, BufferGeometry, DirectionalLight, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  PerspectiveCamera, PlaneGeometry, Raycaster, Scene, Vector2, Vector3, WebGLRenderer,
-} from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+// three.js is loaded when the body is first drawn, not at app start, so the first screen does not wait for it.
+import type { Mesh, MeshStandardMaterial, Vector3 } from 'three';
 
 export type ViewRegion =
   | 'skin' | 'hair' | 'eyes' | 'brain' | 'nerves' | 'heart' | 'lungs'
@@ -97,6 +94,10 @@ function createViewer(reducedMotion: () => boolean): BodyViewer {
   let pending: Partial<Record<ViewRegion, RegionLook>> = {};
 
   const ready = (async () => {
+    const [{ AmbientLight, Box3, BufferAttribute, BufferGeometry, DirectionalLight, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, Vector2, Vector3, WebGLRenderer }, { OrbitControls }] = await Promise.all([
+      import('three'),
+      import('three/addons/controls/OrbitControls.js'),
+    ]);
     const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));

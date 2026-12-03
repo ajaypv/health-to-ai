@@ -7,7 +7,7 @@ export interface FoodEntry {
   protein: number;
   carbs: number;
   fat: number;
-  source: 'photo' | 'search';
+  source: 'photo' | 'search' | 'chat';
   confidence?: string;
 }
 

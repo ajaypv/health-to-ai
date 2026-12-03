@@ -258,3 +258,16 @@ legal review of copy and of any interaction feature.
 - Capacitor local notifications: https://capacitorjs.com/docs/apis/local-notifications
 - NLM interaction API shutdown and alternatives: https://dev.to/ben_feeney_f0074083491ec6/the-nlm-drug-interaction-api-is-gone-heres-what-to-use-instead-2ac7
 - FDA CDS and general wellness guidance update (DLA Piper summary): https://www.dlapiper.com/en-am/insights/publications/2026/01/fda-updates-its-clinical-decision-support-and-general-wellness-guidances-key-points
+
+## Implementation status (2026-12-03, branch `gap-home`)
+
+Built, per the decision to skip the legal review for now and keep one Gemini free-tier key for chat and documents:
+
+- Home hero: the 3D body with layers (Overview, Nutrition, Activity, Recovery, Notes), a first-open scan intro, faint outlines and blue beacons for missing data, one next-best-step button, and a full-size view with the reasons behind each part. The Body tab is gone.
+- Real data only: demo data is reachable only with `?demo` in the dev server (`?demo&empty` previews a connected phone with nothing logged). Production builds contain none of it.
+- Records: medicines and supplements with times, adherence over 7 days, injuries and conditions that mark the body, and documents kept as files. Home shows the next dose with Taken and Skip.
+- Reminders (Android): local notifications with Taken, Snooze 15 min and Skip, and up to three meal nudges a day that skip a slot with a meal already logged. Exact alarms are checked and the user is told when reminders may be late.
+- Chat ("Log or ask"): Gemini turns text, a photo or a PDF into typed actions (meal, medicine, dose taken, injury or condition). Each is an editable card and nothing is saved until Save. Every document upload shows a notice that the free tier may use it to improve Google products and needs a tap to send. No advice, no dosing, no interaction checks.
+- three.js now loads when the body is first drawn: the first bundle fell from 715 kB to 162 kB.
+
+Not done, on purpose or for later: legal review, encryption of records at rest (localStorage and IndexedDB are not encrypted), interaction checks, connecting other apps, a paid or private AI path for documents.

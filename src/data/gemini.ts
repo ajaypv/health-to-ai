@@ -49,7 +49,7 @@ const SEARCH_PROMPT = (query: string) =>
   `You are a careful nutrition assistant. Search the web for reliable calorie and nutrition data (nutrition labels, official brand or restaurant pages, USDA) for: "${query}". ` +
   'Use the figures you find for the quantity the user gave, or a typical single serving if none was given. ' + SHAPE;
 
-type Part = { text: string } | { inlineData: { mimeType: string; data: string } };
+export type Part = { text: string } | { inlineData: { mimeType: string; data: string } };
 
 async function http(path: string, key: string, body?: unknown, extra: Record<string, string> = {}) {
   const res = await fetch(`${BASE}${path}`, {
@@ -117,6 +117,11 @@ async function generate(key: string, parts: Part[], search: boolean) {
     if (!text) throw new GeminiError('Gemini returned no answer.', 0);
     return { text, sources: [] as { title: string; uri: string }[] };
   }
+}
+
+/** One answer as JSON text, for the chat and document reading. Same key, model choice and error messages as the food estimates. */
+export async function askJson(key: string, parts: Part[]): Promise<string> {
+  return (await generate(key, parts, false)).text;
 }
 
 const n = (v: unknown) => {

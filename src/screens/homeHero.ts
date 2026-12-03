@@ -11,6 +11,7 @@ import type { Domain, DomainId } from '../data/gaps';
 import type { AppData } from '../data/health';
 import type { Layer } from '../data/layers';
 import { REGION, REGIONS } from '../data/nutrients';
+import { activeNotes } from '../data/records';
 import { getBodyViewer } from '../ui/bodyViewer';
 import { svg } from '../ui/icons';
 import { bodyState, bodyUi, layerPills, paintBody, renderBody } from './bodyView';
@@ -90,7 +91,8 @@ export function homeHero(d: AppData): HTMLElement {
       msg.append(el('p', 'hero-why', dom.why), btn);
     } else {
       const names = st.view.focus.map((id) => REGION[id].label.toLowerCase());
-      msg.append(el('p', 'hero-why', names.length ? `Worth a look: ${names.join(', ')}. Open the body for the reasons.` : 'Nothing stands out. Tap a part to see what is behind its colour.'));
+      const noted = [...new Set(activeNotes().flatMap((n) => (n.region ? [REGION[n.region].label.toLowerCase()] : [])))];
+      msg.append(el('p', 'hero-why', layer === 'notes' && noted.length ? `Marked on your body: ${noted.join(', ')}. Tap a part to see the notes.` : names.length ? `Worth a look: ${names.join(', ')}. Open the body for the reasons.` : 'Nothing stands out. Tap a part to see what is behind its colour.'));
     }
     const total = REGIONS.length;
     known.textContent = st.a.known.size ? `${st.a.known.size} of ${total} parts have data behind them` : 'No parts have data behind them yet';
