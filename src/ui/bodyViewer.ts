@@ -51,9 +51,14 @@ const LAYER: Record<ViewRegion, { shell: boolean; rest: number }> = {
 /** When a region is selected, it is drawn this opaque and everything else fades back. */
 const SELECTED_OPACITY: Partial<Record<ViewRegion, number>> = { skin: 0.55, muscles: 0.85, hair: 0.9, bones: 0.95, blood: 0.95 };
 
+/** A label that points at a part of the body: a dot on the part, a line out to the side and a short note. */
+export interface BodyPin { region: ViewRegion; title: string; note: string; tone: 'watch' | 'good' }
+
 export interface BodyViewer {
   /** Put this in the page. */
   host: HTMLElement;
+  /** Labels pointing at parts of the body. They follow the part as the body turns. Pass [] to clear. */
+  setPins(pins: BodyPin[]): void;
   /** Resolves once the model is on screen, rejects if WebGL or the model file is not available. */
   ready: Promise<void>;
   setLooks(looks: Partial<Record<ViewRegion, RegionLook>>): void;
@@ -89,7 +94,19 @@ function createViewer(reducedMotion: () => boolean): BodyViewer {
   let selected: ViewRegion | null = null;
   const slots = new Map<ViewRegion, Slot>();
   // Filled in once the model has loaded; the methods below call through it.
-  const flyApi: { flyTo: () => void; intro: () => void } = { flyTo: () => {}, intro: () => {} };
+  const flyApi: { flyTo: () => void; intro: () => void; pins: () => void } = { flyTo: () => {}, intro: () => {}, pins: () => {} };
+
+  // ---------- pins: plain DOM over the canvas, placed each frame from the part's position on screen ----------
+  const NS = 'http://www.w3.org/2000/svg';
+  const overlay = document.createElement('div');
+  overlay.className = 'body-pins';
+  const lines = document.createElementNS(NS, 'svg');
+  lines.setAttribute('class', 'pin-lines');
+  lines.setAttribute('aria-hidden', 'true');
+  overlay.append(lines);
+  host.append(overlay);
+  interface PinEl { pin: BodyPin; label: HTMLButtonElement; line: SVGLineElement; dot: SVGCircleElement }
+  let pinEls: PinEl[] = [];
   // Looks given before the model has loaded are applied as soon as it has.
   let pending: Partial<Record<ViewRegion, RegionLook>> = {};
 
@@ -104,7 +121,7 @@ function createViewer(reducedMotion: () => boolean): BodyViewer {
     const canvas = renderer.domElement;
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', '3D body. The list below describes the same information.');
-    host.append(canvas);
+    host.insertBefore(canvas, overlay);
 
     const base = import.meta.env.BASE_URL;
     const [manifest, bin] = await Promise.all([
@@ -275,7 +292,49 @@ function createViewer(reducedMotion: () => boolean): BodyViewer {
         s.mesh.visible = m.opacity > 0.012;
       }
       renderer.render(scene, camera);
+      if (pinEls.length) placePins(!introOn);
     };
+
+    // Put each pin's dot on its part and its label at the side of the body, nudged apart so labels never overlap.
+    const proj = new Vector3();
+    const placePins = (show: boolean) => {
+      const w = host.clientWidth;
+      const h = host.clientHeight;
+      if (!w || !h) return;
+      const items = pinEls.map((p) => {
+        const s = slots.get(p.pin.region);
+        const on = show && !!s && (selected === null || selected === p.pin.region);
+        if (!on || !s) return { p, on: false, x: 0, y: 0, side: 0 };
+        proj.copy(s.center).project(camera);
+        const x = (proj.x * 0.5 + 0.5) * w;
+        const y = (-proj.y * 0.5 + 0.5) * h;
+        return { p, on: proj.z < 1 && x > 0 && x < w && y > 0 && y < h, x, y, side: x < w / 2 ? 0 : 1 };
+      });
+      for (const side of [0, 1]) {
+        const col = items.filter((i) => i.on && i.side === side).sort((a, b) => a.y - b.y);
+        let prev = -1e9;
+        for (const i of col) {
+          const hh = i.p.label.offsetHeight || 40;
+          const ly = Math.min(h - hh / 2 - 4, Math.max(hh / 2 + 4, Math.max(i.y, prev + hh + 6)));
+          prev = ly;
+          const lw = i.p.label.offsetWidth;
+          const ex = side === 0 ? 8 + lw : w - 8 - lw;
+          i.p.label.style.top = `${ly}px`;
+          i.p.label.style.left = side === 0 ? '8px' : 'auto';
+          i.p.label.style.right = side === 1 ? '8px' : 'auto';
+          i.p.line.setAttribute('x1', String(i.x));
+          i.p.line.setAttribute('y1', String(i.y));
+          i.p.line.setAttribute('x2', String(ex));
+          i.p.line.setAttribute('y2', String(ly));
+          i.p.dot.setAttribute('cx', String(i.x));
+          i.p.dot.setAttribute('cy', String(i.y));
+        }
+      }
+      for (const i of items) {
+        i.p.label.style.visibility = i.p.line.style.visibility = i.p.dot.style.visibility = i.on ? 'visible' : 'hidden';
+      }
+    };
+    flyApi.pins = () => placePins(true);
     const run = () => {
       const should = visible && !document.hidden;
       if (should && !raf) raf = requestAnimationFrame(frame);
@@ -319,6 +378,32 @@ function createViewer(reducedMotion: () => boolean): BodyViewer {
   const api: BodyViewer = {
     host,
     ready,
+    setPins(pins) {
+      const same = pins.length === pinEls.length && pins.every((p, i) => p.region === pinEls[i].pin.region && p.title === pinEls[i].pin.title && p.note === pinEls[i].pin.note && p.tone === pinEls[i].pin.tone);
+      if (same) return;
+      for (const p of pinEls) { p.label.remove(); p.line.remove(); p.dot.remove(); }
+      pinEls = pins.map((pin) => {
+        const label = document.createElement('button');
+        label.type = 'button';
+        label.className = `pin-label ${pin.tone}`;
+        label.setAttribute('aria-label', `${pin.title}: ${pin.note}`);
+        const b = document.createElement('b');
+        b.textContent = pin.title;
+        const s = document.createElement('span');
+        s.textContent = pin.note;
+        label.append(b, s);
+        label.style.visibility = 'hidden';
+        label.addEventListener('click', () => pickCb(pin.region));
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('class', `pin-line ${pin.tone}`);
+        const dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('class', `pin-dot ${pin.tone}`);
+        dot.setAttribute('r', '4');
+        lines.append(line, dot);
+        overlay.append(label);
+        return { pin, label, line, dot };
+      });
+    },
     setLooks(looks) {
       for (const [id, look] of Object.entries(looks) as [ViewRegion, RegionLook][]) {
         const s = slots.get(id);

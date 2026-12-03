@@ -70,7 +70,10 @@ export function paintBody(st: BodyState) {
       looks[id] = t.level === 'watch' ? { color: STATUS_COLOR.low, glow: 0.9, pulse: true } : { color: STATUS_COLOR.strong, glow: 0.7, pulse: false };
     }
   }
-  getBodyViewer(prefersReducedMotion).setLooks(looks);
+  const viewer = getBodyViewer(prefersReducedMotion);
+  viewer.setLooks(looks);
+  // Labels on the body itself: the part, and in a few words why.
+  viewer.setPins(bodyUi.layer === 'overview' ? [...aiTags.values()].map((t) => ({ region: t.region, title: REGION[t.region].label, note: t.short || t.note.split(/[.,;]/)[0].slice(0, 26), tone: t.level })) : []);
 }
 
 /** The layer switch, shared by Home and the expanded view. `onChange` runs after the layer changed. */

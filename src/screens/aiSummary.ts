@@ -11,10 +11,11 @@ import type { AppData } from '../data/health';
 import { REGION } from '../data/nutrients';
 import type { RegionId } from '../data/nutrients';
 import { cachedSummary, clearSummary, makeSummary } from '../data/summary';
-import type { Stored } from '../data/summary';
+import type { Insight, Stored } from '../data/summary';
 import { svg } from '../ui/icons';
 import { pop } from '../ui/motion';
 import { makeSheet } from '../ui/sheet';
+import { aiCharts } from './aiCharts';
 import { bodyState, paintBody } from './bodyView';
 
 const NOTICE = 'Sends today’s numbers (steps, sleep, heart, oxygen, stress, meals and medicine names, no location) to Google Gemini with your own key. On the free tier Google may use them to improve its products.';
@@ -36,6 +37,13 @@ function keyBox(done: () => void): HTMLElement {
     done();
   });
   return el('div', 'ai-key', undefined, inp, b);
+}
+
+function insights(title: string, items: Insight[], cls: string, empty: string): HTMLElement {
+  const box = el('div', `ai-group ai-ins ${cls}`, undefined, el('h5', undefined, title));
+  if (!items.length) { box.append(el('p', 'sub', empty)); return box; }
+  for (const i of items) box.append(el('div', 'ai-in', undefined, el('b', undefined, i.name), ...(i.uses ? [el('p', undefined, undefined, el('span', undefined, 'What it does: '), document.createTextNode(i.uses))] : []), ...(i.effect ? [el('p', undefined, undefined, el('span', undefined, 'Effect on you: '), document.createTextNode(i.effect))] : [])));
+  return box;
 }
 
 function list(title: string, items: string[], cls: string): HTMLElement | null {
@@ -97,7 +105,22 @@ export function aiPanel(d: AppData, opts: PanelOptions = {}): HTMLElement {
     }
     const x = s.summary;
     const body = el('div', 'ai-body');
-    body.append(el('h4', 'ai-headline', x.headline), el('p', 'ai-today', x.today));
+    const top = el('div', 'ai-top');
+    if (typeof x.score === 'number') {
+      const tone = x.score >= 80 ? 'good' : x.score >= 50 ? 'warn' : 'bad';
+      const C = 2 * Math.PI * 26;
+      const sc = el('div', `ai-score ${tone}`);
+      sc.setAttribute('role', 'img');
+      sc.setAttribute('aria-label', `Day score ${x.score} out of 100`);
+      sc.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle class="track" cx="30" cy="30" r="26"/><circle class="fill" cx="30" cy="30" r="26" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>`;
+      sc.append(el('b', undefined, String(x.score)));
+      requestAnimationFrame(() => requestAnimationFrame(() => sc.querySelector('.fill')?.setAttribute('stroke-dashoffset', String(C * (1 - x.score! / 100)))));
+      top.append(sc, el('div', 'ai-top-t', undefined, el('span', 'ai-kicker', x.score >= 80 ? 'A good day' : x.score >= 50 ? 'A mixed day' : 'A day to look after'), el('h4', 'ai-headline', x.headline)));
+    } else top.append(el('h4', 'ai-headline', x.headline));
+    body.append(top, el('p', 'ai-today', x.today));
+    const charts = aiCharts(app.data ?? d);
+    if (charts) body.append(charts);
+    body.append(insights('Food today', x.food ?? [], 'food', 'No meals logged today yet. Add one with the camera.'), insights('Exercise today', x.exercise ?? [], 'move', 'No workout or long walk yet today.'));
     const todo = list('Do next', x.todo, 'todo');
     const watch = list('Watch', x.watch, 'watch');
     const wins = list('Going well', x.wins, 'wins');
