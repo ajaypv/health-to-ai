@@ -42,6 +42,7 @@ All worked out on the phone from Health Connect data. They are estimates by this
 - **Medicines, notes and reminders**: track medicines and supplements with dose reminders (Taken, Snooze, Skip), injuries and conditions that mark the body, and optional meal nudges. Android local notifications; nothing leaves the phone.
 - **Log or ask**: a chat that turns text, a photo or a PDF into meals, medicines, doses and notes you check before saving. Uses your own Gemini key; on the free tier Google may use what you send, and every document upload asks first. No medical advice.
 - **Walking charts**: steps by hour for today and by day for 7 or 30 days against an editable goal, with average, best day, days on goal and streak. Charts by Chart.js and animation by Motion, both loaded on demand.
+- **Liquid Glass design**: a floating glass tab bar and controls, frosted cards, glass sheets and a slow aurora background that changes colour with each tab. Falls back to solid surfaces when Android asks to reduce transparency.
 - All of it is included in **Copy for AI**.
 
 ## Blood oxygen (SpO2)
