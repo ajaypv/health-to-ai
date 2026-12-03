@@ -38,7 +38,9 @@ All worked out on the phone from Health Connect data. They are estimates by this
   shares of an estimated maximum (the highest rate seen in your workouts, at least 170 bpm).
 - **Today tab, Recovery**: sleep, resting heart rate against your usual, and the stress estimate combined into one number.
 - **Today tab, 30-day trends**: resting heart rate, time asleep and weight, as small charts.
-- **Body tab**: a 3D body that lights up the parts supported by what you eat, with focus areas and your weight. Vitamins and minerals are estimated from meal names using a small built-in food table (rough values), so treat it as educational, not medical advice. 3D anatomy: BodyParts3D (CC BY 4.0), see `public/models/ATTRIBUTION.md`.
+- **Home body**: a 3D body at the top of Home. Coloured parts have data behind them (meals, steps and workouts, sleep, health notes); faint outlines have none, and a blue beacon shows where the best next step would add something. Layers for Overview, Nutrition, Activity, Recovery and Notes, and a full-size view with the reasons. Vitamins and minerals are estimated from meal names using a small built-in food table (rough values), so treat it as educational, not medical advice. 3D anatomy: BodyParts3D (CC BY 4.0), see `public/models/ATTRIBUTION.md`.
+- **Medicines, notes and reminders**: track medicines and supplements with dose reminders (Taken, Snooze, Skip), injuries and conditions that mark the body, and optional meal nudges. Android local notifications; nothing leaves the phone.
+- **Log or ask**: a chat that turns text, a photo or a PDF into meals, medicines, doses and notes you check before saving. Uses your own Gemini key; on the free tier Google may use what you send, and every document upload asks first. No medical advice.
 - All of it is included in **Copy for AI**.
 
 ## Blood oxygen (SpO2)
