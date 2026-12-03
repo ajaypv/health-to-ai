@@ -29,7 +29,7 @@ function heroCard(d: AppData): HTMLElement | null {
   ringBox.innerHTML = `<svg viewBox="0 0 138 138"><circle class="track" cx="69" cy="69" r="54"/><circle class="fill" cx="69" cy="69" r="54" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>`;
   const big = el('b');
   countUp(big, Math.round(n));
-  ringBox.append(el('div', 'ring-c', undefined, big, el('span', undefined, pct >= 1 ? 'goal reached' : `of ${GOAL_STEPS.toLocaleString()} steps`)));
+  ringBox.append(el('div', 'ring-c', undefined, big, el('span', undefined, pct >= 1 ? 'goal reached' : `of ${GOAL_STEPS.toLocaleString()}`)));
   requestAnimationFrame(() => requestAnimationFrame(() => ringBox.querySelector('.fill')?.setAttribute('stroke-dashoffset', String(C * (1 - pct)))));
 
   const list = el('div', 'mini-list');

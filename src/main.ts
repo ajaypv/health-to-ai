@@ -4,7 +4,7 @@ import { haptics } from './core/haptics';
 import { app } from './core/store';
 import type { TabId } from './core/store';
 import { ACCESS_EVENT, REFRESH_EVENT, setStatus, toast } from './core/ui';
-import { $, DEMO, el, errText, prefersReducedMotion, show } from './core/util';
+import { $, DEMO, NATIVE, el, errText, prefersReducedMotion, show } from './core/util';
 import { Health, READ_TYPES, fetchAll } from './data/health';
 import { loadWalking } from './data/walking';
 import { loadWeek } from './data/week';
@@ -33,6 +33,15 @@ const TABS: { id: TabId; label: string; icon: IconName }[] = [
 ];
 
 // The launch overlay is already in index.html; it is released once there is something to show (not when all data is in).
+// Edge to edge: if the web view reports no top inset, keep clear of the status bar anyway.
+if (NATIVE) {
+  const probe = el('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;padding-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))';
+  document.body.append(probe);
+  if (parseFloat(getComputedStyle(probe).paddingTop) < 1) document.documentElement.style.setProperty('--safe-top-fallback', '34px');
+  probe.remove();
+}
+
 const splash = createLaunchSplash($<HTMLDialogElement>('launch-splash'));
 
 const screens = Object.fromEntries(TABS.map((t) => [t.id, document.querySelector<HTMLElement>(`[data-screen="${t.id}"]`)!])) as Record<TabId, HTMLElement>;

@@ -51,7 +51,7 @@ export function barChart(o: BarOptions): HTMLElement {
     const accent = css('--c', box) || css('--activity', box) || '#ea6a10';
     const muted = css('--muted', box) || '#888';
     const line = css('--line', box) || '#ddd';
-    const surface = css('--surface', box) || '#fff';
+    const surface = css('--solid', box) || '#fff';
     const text = css('--text', box) || '#111';
     const soft = withAlpha(accent, 0.38);
     const bg = o.values.map((v, i) => (i === o.mark ? accent : o.goal !== undefined ? (v !== null && v >= o.goal ? accent : soft) : soft));
