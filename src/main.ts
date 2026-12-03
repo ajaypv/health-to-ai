@@ -6,6 +6,7 @@ import type { TabId } from './core/store';
 import { ACCESS_EVENT, REFRESH_EVENT, setStatus, toast } from './core/ui';
 import { $, DEMO, el, errText, prefersReducedMotion, show } from './core/util';
 import { Health, READ_TYPES, fetchAll } from './data/health';
+import { loadWalking } from './data/walking';
 import { loadWeek } from './data/week';
 import { renderActivity } from './screens/activity';
 import { initFood } from './screens/foodView';
@@ -116,7 +117,7 @@ async function loadAll() {
   else $('content').dataset.busy = 'true';
 
   try {
-    const [d] = await Promise.all([fetchAll(app.allowed, app.days), loadWeek(app.allowed)]);
+    const [d] = await Promise.all([fetchAll(app.allowed, app.days), loadWeek(app.allowed), loadWalking(app.allowed)]);
     app.data = d;
     app.exportData = makeExport(d);
     renderAll(first);

@@ -3,12 +3,15 @@ import type { AppData } from '../data/health';
 import { METRICS } from '../data/metrics';
 import { GROUP_SLUG, metricCard, note, section } from '../ui/components';
 import { workoutSection } from '../ui/insights';
+import { walkingCard } from './walkingCard';
 
 const metricById = new Map(METRICS.map((m) => [m.id, m]));
 const GROUPS_HERE = ['Activity', 'Body', 'Nutrition'] as const;
 
 export function renderActivity(d: AppData): Node[] {
   const nodes: Node[] = [];
+  const walk = walkingCard();
+  if (walk) nodes.push(section('activity', 'Walking', walk));
   for (const g of GROUPS_HERE) {
     const rs = d.withData.filter((r) => r.group === g);
     if (!rs.length) continue;

@@ -429,3 +429,30 @@ body[data-tab='more'] #rangeWrap { display: none !important; }
 .chat-bar input[type='text'] { flex: 1; min-width: 0; }
 .chat-attach, .chat-send { flex: none; cursor: pointer; }
 .chat-key { display: grid; gap: 8px; }
+
+/* ---------- walking and charts ---------- */
+.walk-card { gap: 12px; }
+.walk-top { display: flex; align-items: center; gap: 16px; }
+.walk-ring { width: 108px; height: 108px; flex: none; }
+.walk-ring .ring-c b { font-size: 1.15rem; }
+.walk-num { display: block; font-size: 2.1rem; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; font-weight: 800; line-height: 1.05; }
+.walk-body { display: grid; gap: 12px; }
+.walk-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.walk-tile { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); }
+.walk-tile b { font-size: 1.15rem; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.chart-box { position: relative; width: 100%; }
+.chart-box canvas { display: block; }
+.hero-week { grid-column: 1 / -1; display: grid; gap: 4px; }
+.hero-week .bars { height: 44px; }
+.walk-card, .walk-body, .walk-top > .grow { min-width: 0; }
+.walk-body { grid-template-columns: minmax(0, 1fr); }
+.chart-box { min-width: 0; overflow: hidden; }
+.bubble.typing { display: inline-flex; gap: 5px; align-items: center; padding: 14px 16px; }
+.bubble.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: typing 1.1s ease-in-out infinite; }
+.bubble.typing i:nth-child(2) { animation-delay: 0.15s; }
+.bubble.typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing { 0%, 70%, 100% { transform: translateY(0); opacity: 0.45; } 35% { transform: translateY(-5px); opacity: 1; } }
+.chat-hints { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 2px; }
+.chat-hints::-webkit-scrollbar { display: none; }
+.chat-hints button { flex: none; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--text); font-weight: 700; font-size: 0.82rem; }
+@media (prefers-reduced-motion: reduce) { .bubble.typing i { animation: none; } }

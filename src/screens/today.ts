@@ -1,8 +1,10 @@
 import type { HealthDataType } from '@capgo/capacitor-health';
 import { el } from '../core/util';
+import { currentWalking, stepGoal } from '../data/walking';
 import type { AppData } from '../data/health';
 import { METRICS, fmtMinutes } from '../data/metrics';
-import { lastSleepCard, linkTo, metricCard, note, section } from '../ui/components';
+import { bars, lastSleepCard, linkTo, metricCard, note, section } from '../ui/components';
+import { countUp } from '../ui/motion';
 import { icon } from '../ui/icons';
 import { recoveryDetail, trendCards } from '../ui/insights';
 import { stressCard } from '../ui/stress';
@@ -11,10 +13,10 @@ import { homeHero } from './homeHero';
 import { placesMini } from './placesView';
 import { doseStrip } from './recordsView';
 
-const GOAL_STEPS = 10_000;
 const metricById = new Map(METRICS.map((m) => [m.id, m]));
 
 function heroCard(d: AppData): HTMLElement | null {
+  const GOAL_STEPS = stepGoal();
   const steps = d.byId.get('steps');
   if (!steps) return null;
   const n = steps.today ?? 0;
@@ -25,7 +27,9 @@ function heroCard(d: AppData): HTMLElement | null {
   ringBox.setAttribute('role', 'img');
   ringBox.setAttribute('aria-label', `${Math.round(n)} steps today, ${Math.round(pct * 100)} percent of the ${GOAL_STEPS.toLocaleString()} goal`);
   ringBox.innerHTML = `<svg viewBox="0 0 138 138"><circle class="track" cx="69" cy="69" r="54"/><circle class="fill" cx="69" cy="69" r="54" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>`;
-  ringBox.append(el('div', 'ring-c', undefined, el('b', undefined, Math.round(n).toLocaleString()), el('span', undefined, pct >= 1 ? 'goal reached' : `of ${GOAL_STEPS.toLocaleString()} steps`)));
+  const big = el('b');
+  countUp(big, Math.round(n));
+  ringBox.append(el('div', 'ring-c', undefined, big, el('span', undefined, pct >= 1 ? 'goal reached' : `of ${GOAL_STEPS.toLocaleString()} steps`)));
   requestAnimationFrame(() => requestAnimationFrame(() => ringBox.querySelector('.fill')?.setAttribute('stroke-dashoffset', String(C * (1 - pct)))));
 
   const list = el('div', 'mini-list');
@@ -37,7 +41,15 @@ function heroCard(d: AppData): HTMLElement | null {
   if (cal) mini('flame', metricById.get('calories')!.format(cal.today ?? 0), 'active energy');
   if (d.sleep[0]) mini('moon', fmtMinutes(d.sleep[0].asleepMinutes), 'last sleep');
 
-  return el('section', 'hero', undefined, ringBox, list);
+  const week = currentWalking()?.days.slice(-7).map((x) => x.steps ?? 0);
+  const strip = week && week.some((v) => v > 0) ? el('div', 'hero-week', undefined, bars(week), el('span', 'sub', 'Last 7 days')) : null;
+  const hero = el('section', 'hero', undefined, ringBox, list);
+  if (strip) hero.append(strip);
+  hero.setAttribute('data-go', 'activity');
+  hero.setAttribute('role', 'link');
+  hero.tabIndex = 0;
+  hero.setAttribute('aria-label', 'Steps today, open Activity for the walking charts');
+  return hero;
 }
 
 const HIGHLIGHTS: HealthDataType[] = ['heartRate', 'restingHeartRate', 'heartRateVariability', 'oxygenSaturation'];

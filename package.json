@@ -20,7 +20,9 @@
     "@capacitor/share": "^8.0.3",
     "@capacitor/splash-screen": "^8.0.2",
     "@capgo/capacitor-health": "^8.13.0",
+    "chart.js": "^4.6.2",
     "lucide": "^1.86.0",
+    "motion": "^12.43.0",
     "three": "^0.187.0"
   },
   "devDependencies": {

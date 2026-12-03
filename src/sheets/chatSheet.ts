@@ -15,6 +15,7 @@ import { REGIONS } from '../data/nutrients';
 import type { RegionId } from '../data/nutrients';
 import * as R from '../data/records';
 import { svg } from '../ui/icons';
+import { pop } from '../ui/motion';
 import { makeSheet } from '../ui/sheet';
 
 const MAX_FILE = 10 * 1024 * 1024;
@@ -62,9 +63,19 @@ export function openChat() {
   const bubble = (who: Turn['who'], text: string) => {
     const b = el('div', `bubble ${who}`, text);
     log.append(b);
+    pop(b);
     log.scrollTop = log.scrollHeight;
     return b;
   };
+
+  /** Three dots that bounce while the answer is on its way. */
+  function typing(label = 'Thinking') {
+    const b = bubble('assistant', '');
+    b.classList.add('typing');
+    b.setAttribute('aria-label', `${label}…`);
+    b.append(el('i'), el('i'), el('i'));
+    return b;
+  }
 
   // ---------- one editable card per action ----------
   function card(a: Action, fromDoc: boolean): HTMLElement {
@@ -149,7 +160,11 @@ export function openChat() {
   function show(reply: string, actions: Action[], fromDoc = false) {
     history.push({ who: 'assistant', text: reply });
     const b = bubble('assistant', reply);
-    for (const a of actions) log.append(card(a, fromDoc));
+    for (const a of actions) {
+      const c = card(a, fromDoc);
+      log.append(c);
+      pop(c);
+    }
     if (fromDoc && !actions.length) b.append(el('p', 'sub', 'Nothing to record from this file.'));
     log.scrollTop = log.scrollHeight;
   }
@@ -198,13 +213,14 @@ export function openChat() {
     busy = true;
     input.value = '';
     bubble('you', text);
-    const wait = bubble('assistant', 'Thinking…');
+    const wait = typing();
     try {
       const r = await chat(key, history, text);
       history.push({ who: 'you', text });
       wait.remove();
       show(r.reply, r.actions);
     } catch (e) {
+      wait.classList.remove('typing');
       wait.textContent = e instanceof GeminiError || e instanceof Error ? errText(e) : 'Something went wrong. Try again.';
     } finally {
       busy = false;
@@ -237,7 +253,7 @@ export function openChat() {
       if (!key && !DEMO) { toast('Add your Gemini key first.'); return; }
       busy = true;
       bubble('you', `📎 ${f.name || 'Document'}`);
-      const wait = bubble('assistant', 'Reading the document…');
+      const wait = typing('Reading the document');
       try {
         let base64: string;
         let mime = f.type;
@@ -256,6 +272,7 @@ export function openChat() {
         wait.remove();
         show(r.reply, r.actions, true);
       } catch (e) {
+        wait.classList.remove('typing');
         wait.textContent = errText(e);
       } finally {
         busy = false;
@@ -267,8 +284,24 @@ export function openChat() {
     log.scrollTop = log.scrollHeight;
   });
 
+  const hints = el('div', 'chat-hints');
+  const hint = (label: string, fill: string) => {
+    const b = el('button', undefined, label);
+    b.type = 'button';
+    b.addEventListener('click', () => { input.value = fill; input.focus(); hints.remove(); });
+    hints.append(b);
+  };
+  hint('Log a meal', 'I had ');
+  hint('A medicine I take', 'I take ');
+  hint('I took my dose', 'I took my ');
+  hint('Note an injury', 'I hurt my ');
+  const readDoc = el('button', undefined, 'Read a prescription');
+  readDoc.type = 'button';
+  readDoc.addEventListener('click', () => { hints.remove(); file.click(); });
+  hints.append(readDoc);
+
   bubble('assistant', 'Tell me what you ate, the medicines or supplements you take, a dose you took, or an injury. You can also add a photo or PDF of a prescription or report.');
-  s.body.append(el('p', 'sheet-lead', FREE_TIER_NOTICE), keyRow, log, el('div', 'chat-bar', undefined, attach, input, send));
+  s.body.append(el('p', 'sub', FREE_TIER_NOTICE), keyRow, log, hints, el('div', 'chat-bar', undefined, attach, input, send));
   s.open();
   setTimeout(() => input.focus(), 350);
 }
