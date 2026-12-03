@@ -1,4 +1,4 @@
-import { $ } from './util';
+import { $, el } from './util';
 
 export type StatusState = 'busy' | 'ok' | 'err' | 'idle';
 
@@ -10,12 +10,19 @@ export function setStatus(msg: string, state: StatusState = 'idle') {
 }
 
 let toastTimer = 0;
-export function toast(msg: string) {
+export function toast(msg: string, action?: { label: string; run: () => void }) {
   const t = $('toast');
   t.textContent = msg;
+  t.classList.toggle('act', !!action);
+  if (action) {
+    const b = el('button', undefined, action.label);
+    b.type = 'button';
+    b.addEventListener('click', () => { clearTimeout(toastTimer); t.classList.remove('on'); action.run(); });
+    t.append(b);
+  }
   t.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => t.classList.remove('on'), 2200);
+  toastTimer = window.setTimeout(() => t.classList.remove('on'), action ? 5500 : 2400);
 }
 
 /** Screens tell the shell that a part of them changed (a place was named, a meal added). */

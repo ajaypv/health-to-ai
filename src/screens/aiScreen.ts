@@ -5,6 +5,7 @@
 import { haptics } from '../core/haptics';
 import { app } from '../core/store';
 import { el } from '../core/util';
+import { CTX, ctxHidden, ctxOn, setCtx } from '../data/aiContext';
 import { apiKey } from '../data/gemini';
 import type { AppData } from '../data/health';
 import { openChat } from '../sheets/chatSheet';
@@ -23,6 +24,30 @@ const ASKS = [
   'How can I get my steps up today?',
   'What does my resting heart rate say?',
 ];
+
+/** One switch for each kind of data the AI may be shown. */
+function contextCard(): HTMLElement {
+  const list = el('ul', 'list ctx-list');
+  const note = el('p', 'sub');
+  const paintNote = () => {
+    const hidden = ctxHidden();
+    note.textContent = hidden.length ? `Hidden from the AI: ${hidden.map((c) => c.label.toLowerCase()).join(', ')}.` : 'The AI can see all of these when you ask it to summarise or chat.';
+  };
+  for (const c of CTX) {
+    const sw = el('input');
+    sw.type = 'checkbox';
+    sw.className = 'switch';
+    sw.checked = ctxOn(c.key);
+    sw.setAttribute('aria-label', `Show ${c.label} to the AI`);
+    sw.addEventListener('change', () => { setCtx(c.key, sw.checked); haptics.select(); paintNote(); });
+    list.append(el('li', undefined, undefined, icon(c.icon), el('div', 'grow', undefined, el('b', undefined, c.label), el('small', undefined, c.sub)), sw));
+  }
+  paintNote();
+  const card = el('div', 'card wide');
+  card.dataset.g = 'settings';
+  card.append(list, note, el('p', 'sub', 'A new summary or chat only reads what is switched on. Copy for AI is your own copy and always includes everything.'));
+  return card;
+}
 
 export function renderAI(d: AppData): Node[] {
   // Ask box: looks like a text field, opens the chat.
@@ -70,5 +95,5 @@ export function renderAI(d: AppData): Node[] {
   const read = el('div', 'card wide ai-read', undefined, panel);
   read.dataset.g = 'body';
 
-  return [hero, grid, section('today', 'Try asking', chips), section('body', 'Today’s read', read)];
+  return [hero, grid, section('today', 'Try asking', chips), section('body', 'Today’s read', read), section('settings', 'What the AI can see', contextCard())];
 }

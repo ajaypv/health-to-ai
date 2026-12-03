@@ -10,6 +10,7 @@ import { app } from '../core/store';
 import { DEMO, dayKey } from '../core/util';
 import { assess } from './gaps';
 import { buildExport } from './export';
+import { ctxOn, scopeExport } from './aiContext';
 import { askJson, GeminiError } from './gemini';
 import type { AppData } from './health';
 import { computeScores } from './layers';
@@ -65,9 +66,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** Everything the model is shown, as plain text. No name, no coordinates, no place names. */
 export function summaryContext(d: AppData): string {
   const out: string[] = [];
-  if (app.exportData) out.push(buildExport(app.exportData, 'text', { ask: false, places: false }));
+  if (app.exportData) out.push(buildExport(scopeExport(app.exportData), 'text', { ask: false, places: false }));
 
-  const w = currentWalking();
+  const w = ctxOn('activity') ? currentWalking() : null;
   if (w) {
     const days = w.days.slice(-7);
     out.push('', '## Walking, last 7 days', `- Step goal ${stepGoal().toLocaleString()} a day. ${days.map((x) => `${x.date.toLocaleDateString([], { weekday: 'short' })} ${x.steps === null ? 'no data' : x.steps.toLocaleString()}`).join(', ')}`);
@@ -76,17 +77,19 @@ export function summaryContext(d: AppData): string {
   }
 
   const now = Date.now();
-  const doses = dosesOn(new Date());
+  const records = ctxOn('records');
+  const doses = records ? dosesOn(new Date()) : [];
   if (doses.length) {
     const taken = doses.filter((x) => intakeFor(x.med.id, x.at)?.status === 'taken').length;
     const missed = doses.filter((x) => !intakeFor(x.med.id, x.at) && x.at < now - 3_600_000).length;
     out.push('', '## Medicines and supplements (names only)', `- Tracked: ${activeMedications().map((m) => m.name).join(', ')}. Doses due today ${doses.length}, taken ${taken}, past due and not marked ${missed}.`);
   }
-  const notes = activeNotes();
+  const notes = records ? activeNotes() : [];
   if (notes.length) out.push('', '## Health notes the user added', ...notes.map((n) => `- ${n.kind}: ${n.title}${n.region ? ` (body part: ${n.region})` : ''}${n.date ? `, since ${new Date(n.date).toISOString().slice(0, 10)}` : ''}${n.notes ? `, ${n.notes}` : ''}`));
 
   const sc = computeScores(d, assess(d));
-  const parts = REGIONS.flatMap((r) => (sc.overview[r.id] === undefined ? [] : [`${r.id} ${Math.round((sc.overview[r.id] as number) * 100)}%`]));
+  const allOn = ctxOn('food') && ctxOn('sleep') && ctxOn('activity');
+  const parts = !allOn ? [] : REGIONS.flatMap((r) => (sc.overview[r.id] === undefined ? [] : [`${r.id} ${Math.round((sc.overview[r.id] as number) * 100)}%`]));
   if (parts.length) out.push('', '## Body part support scores (how well logged food, steps/workouts and sleep cover each part; low means thin data or low coverage, not illness)', `- ${parts.join(', ')}`);
   return out.join('\n');
 }

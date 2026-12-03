@@ -3,6 +3,8 @@ import type { AppData } from '../data/health';
 import { LEVELS, levelOf } from '../data/stress';
 import { cardHead } from './components';
 import { icon } from './icons';
+import { openBreathing } from './breathing';
+import { infoButton } from './infoSheet';
 
 const hourLabel = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric' }).toLowerCase();
 
@@ -44,7 +46,9 @@ export function stressCard(d: AppData, compact = false): HTMLElement | null {
   const headline = d.days === 1 ? s.now?.score : s.days.length ? Math.round(s.days.reduce((a, x) => a + x.score, 0) / s.days.length) : undefined;
   const card = el('div', 'card wide stress');
   card.dataset.g = 'stress';
-  card.append(cardHead(icon('brain'), 'Body stress · estimated'));
+  const head = cardHead(icon('brain'), 'Body stress · estimated');
+  head.append(infoButton('stress'));
+  card.append(head);
 
   if (headline === undefined) {
     card.append(el('span', 'value', 'Not enough calm time'), el('span', 'sub', 'Needs a few hours when you were awake and sitting still, with heart rate recorded.'));
@@ -59,7 +63,10 @@ export function stressCard(d: AppData, compact = false): HTMLElement | null {
   card.append(el('span', 'sub', sub), chart(d));
   if (d.days === 1) card.append(el('span', 'sub', 'by hour, today. Gaps are sleep or moving about.'));
   if (compact) return card;
-  card.append(legend());
+  const breathe = el('button', 'breathe-btn', 'Breathe for 2 minutes');
+  breathe.type = 'button';
+  breathe.addEventListener('click', openBreathing);
+  card.append(legend(), breathe);
   card.append(el('span', 'src', `Your heart rate compared with your ${s.baselineFrom === 'resting' ? 'resting rate' : 'lowest hours'} (${s.baseline} bpm), only in hours you were awake and still. It is not the stress score in Samsung Health: Samsung does not share that with other apps.`));
   return card;
 }

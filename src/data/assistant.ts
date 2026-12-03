@@ -10,6 +10,7 @@ import { askJson, GeminiError } from './gemini';
 import type { Part } from './gemini';
 import { REGIONS } from './nutrients';
 import type { RegionId } from './nutrients';
+import { ctxOn } from './aiContext';
 import { activeMedications } from './records';
 
 export type Action =
@@ -75,7 +76,7 @@ export interface Turn { who: 'you' | 'assistant'; text: string }
 
 export async function chat(key: string, history: Turn[], text: string): Promise<Reply> {
   if (DEMO && !key) return demoChat(text);
-  const meds = activeMedications().map((m) => m.name);
+  const meds = ctxOn('records') ? activeMedications().map((m) => m.name) : [];
   const past = history.slice(-6).map((t) => `${t.who === 'you' ? 'User' : 'Assistant'}: ${t.text}`).join('\n');
   const parts: Part[] = [{ text: `${RULES}\n\nToday is ${new Date().toISOString().slice(0, 10)}. Medicines the user already tracks: ${meds.length ? meds.join(', ') : 'none'}.\n${past ? `Earlier in this chat:\n${past}\n\n` : ''}User: ${text}` }];
   return parseReply(await askJson(key, parts));

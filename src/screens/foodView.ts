@@ -68,7 +68,13 @@ export function foodNode(): HTMLElement {
       const del = el('button', 'x');
       del.append(icon('close', 'x-ic'));
       del.setAttribute('aria-label', `Delete ${e.name}`);
-      del.addEventListener('click', () => { haptics.tap(); Food.removeFood(e.id); requestRefresh(); });
+      del.addEventListener('click', () => {
+        haptics.tap();
+        const { id, ...rest } = e;
+        Food.removeFood(id);
+        requestRefresh();
+        toast(`Deleted ${e.name}`, { label: 'Undo', run: () => { Food.addFood(rest); requestRefresh(); } });
+      });
       ul.append(
         el('li', 'ent', undefined,
           icon(e.source === 'photo' ? 'camera' : 'search'),

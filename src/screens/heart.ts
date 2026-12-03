@@ -2,6 +2,7 @@ import { el } from '../core/util';
 import type { AppData } from '../data/health';
 import { METRICS } from '../data/metrics';
 import { accessCard, metricCard, note, section } from '../ui/components';
+import { healthMonitorCard } from '../ui/healthMonitor';
 import { spo2Card } from '../ui/spo2';
 import { stressCard } from '../ui/stress';
 import { heartHero } from './sectionHeroes';
@@ -26,5 +27,6 @@ export function renderHeart(d: AppData): Node[] {
   for (const r of rs) if (!(spo2 && r.id === 'oxygenSaturation')) grid.append(metricCard(r, metricById.get(r.id)!, d.days, d.now));
   grid.append(note('The stress score in Samsung Health, Fitbit or Garmin is kept inside their own app: Health Connect has no stress type, so no other app can read it. The estimate above is worked out here from your heart rate.'));
   const hero = heartHero(d);
-  return [...(hero ? [hero] : []), section('heart', 'Details', grid)];
+  const monitor = healthMonitorCard(d);
+  return [...(hero ? [hero] : []), ...(monitor ? [monitor] : []), section('heart', 'Details', grid)];
 }

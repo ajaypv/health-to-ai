@@ -27,7 +27,7 @@ export const homeUi = { day: startOfDay(new Date()), page: 0 };
 const isToday = () => dayKey(homeUi.day) === dayKey(new Date());
 const mealsOf = (day: Date) => Food.inRange(day.getTime(), day.getTime() + DAY - 1);
 
-function streak(): number {
+export function streak(): number {
   const has = (x: Date) => mealsOf(x).length > 0;
   const d = startOfDay(new Date());
   if (!has(d)) d.setDate(d.getDate() - 1);

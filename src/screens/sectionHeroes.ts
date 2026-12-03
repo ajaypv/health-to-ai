@@ -10,6 +10,8 @@ import { spo2Level } from '../data/spo2';
 import { LEVELS, levelOf } from '../data/stress';
 import { stepGoal } from '../data/walking';
 import { svg } from '../ui/icons';
+import { infoButton } from '../ui/infoSheet';
+import type { InfoKey } from '../data/info';
 import { sleepNightsChart, stepsWeekChart } from './aiCharts';
 import { mini } from './homePager';
 import { ring } from './nutritionRings';
@@ -18,10 +20,12 @@ const r0 = (n: number) => Math.round(n).toLocaleString();
 const metricById = new Map(METRICS.map((m) => [m.id, m]));
 const STRESS_COLORS = ['var(--good)', '#7fb83a', 'var(--warn)', 'var(--bad)'];
 
-function bigCard(value: string, label: string, sub: string, pct: number, tone: string, icon: Parameters<typeof svg>[0]): HTMLElement {
+function bigCard(value: string, label: string, sub: string, pct: number, tone: string, icon: Parameters<typeof svg>[0], info?: InfoKey): HTMLElement {
   const rg = ring(pct, 104, 10, false, tone);
   rg.centre.append(svg(icon));
-  return el('section', 'pc big', undefined, el('div', 'pc-text', undefined, el('b', 'num', value), el('span', 'pc-label', label), el('span', 'pc-sub', sub)), rg.box);
+  const lab = el('span', 'pc-label', label);
+  if (info) lab.append(infoButton(info));
+  return el('section', 'pc big', undefined, el('div', 'pc-text', undefined, el('b', 'num', value), lab, el('span', 'pc-sub', sub)), rg.box);
 }
 
 function row(...cards: HTMLElement[]): HTMLElement | null {
@@ -36,7 +40,7 @@ export function heartHero(d: AppData): HTMLElement | null {
   const hr = d.byId.get('heartRate')?.latest?.value;
   const main = rhr ?? hr;
   if (main === undefined) return null;
-  const kids: HTMLElement[] = [bigCard(String(Math.round(main)), rhr !== undefined ? 'Resting heart rate' : 'Heart rate', 'beats a minute, latest reading', 1, 'var(--accent)', 'pulse')];
+  const kids: HTMLElement[] = [bigCard(String(Math.round(main)), rhr !== undefined ? 'Resting heart rate' : 'Heart rate', 'beats a minute, latest reading', 1, 'var(--accent)', 'pulse', 'resting')];
   const minis: HTMLElement[] = [];
   const hrv = d.byId.get('heartRateVariability')?.latest?.value;
   if (hrv !== undefined) minis.push(mini(String(Math.round(hrv)), 'HRV, ms', Math.min(1, hrv / 100), 'var(--accent)', 'activity'));
@@ -55,7 +59,7 @@ export function sleepHero(d: AppData): HTMLElement | null {
   const score = d.insights?.sleep?.score;
   const night = dayKey(new Date(s.end)) === dayKey(d.now);
   const wrap = el('div', 'hero-stack', undefined,
-    bigCard(fmtMinutes(s.asleepMinutes), night ? 'Slept last night' : 'Last sleep', score !== undefined ? `Sleep score ${score}, ${sleepLabel(score).toLowerCase()}` : 'of a 7 h 30 m target', s.asleepMinutes / 450, 'var(--sleep)', 'moon'));
+    bigCard(fmtMinutes(s.asleepMinutes), night ? 'Slept last night' : 'Last sleep', score !== undefined ? `Sleep score ${score}, ${sleepLabel(score).toLowerCase()}` : 'of a 7 h 30 m target', s.asleepMinutes / 450, 'var(--sleep)', 'moon', score !== undefined ? 'sleepScore' : undefined));
   const c = chartCard(sleepNightsChart(d));
   if (c) wrap.append(c);
   return wrap;

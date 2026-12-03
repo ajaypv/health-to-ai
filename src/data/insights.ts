@@ -90,6 +90,10 @@ export interface Trends {
   resting: (number | null)[];
   sleep: (number | null)[];
   weight: (number | null)[];
+  /** Daily averages of the vitals the Health Monitor compares with a usual range. */
+  hrv: (number | null)[];
+  breathing: (number | null)[];
+  spo2: (number | null)[];
   restingLatest: number | null;
   /** Average of the earlier days, to compare the latest reading with. */
   restingBaseline: number | null;
@@ -120,13 +124,33 @@ export async function readTrends(allowed: Set<HealthDataType>, now: Date, sleep3
     } catch { /* optional */ }
   }
 
+  const dailyMean = async (id: HealthDataType, ok: (v: number) => boolean = () => true) => {
+    const out = blank();
+    if (!allowed.has(id)) return out;
+    try {
+      const { samples } = await Health.readSamples({ dataType: id, startDate: iso(from), endDate: iso(now), limit: 5000, ascending: true });
+      const byDay = new Map<number, number[]>();
+      for (const s of samples) {
+        const i = index.get(dayKey(s.startDate));
+        if (i !== undefined && num(s.value) && ok(s.value)) byDay.set(i, [...(byDay.get(i) ?? []), s.value]);
+      }
+      for (const [i, v] of byDay) out[i] = mean(v);
+    } catch { /* optional */ }
+    return out;
+  };
+  const [hrv, breathing, spo2] = await Promise.all([
+    dailyMean('heartRateVariability'),
+    dailyMean('respiratoryRate', (v) => v > 4 && v < 60),
+    dailyMean('oxygenSaturation', (v) => v > 50 && v <= 100),
+  ]);
+
   const sleep = blank();
   for (const s of sleep30) { const i = index.get(dayKey(s.end)); if (i !== undefined) sleep[i] = (sleep[i] ?? 0) + s.asleepMinutes; }
 
   const have = resting.filter(num);
   const older = resting.slice(0, 23).filter(num);
   return {
-    days, resting, sleep, weight,
+    days, resting, sleep, weight, hrv, breathing, spo2,
     restingLatest: have.length ? have[have.length - 1] : null,
     restingBaseline: older.length >= 5 ? mean(older) : null,
   };

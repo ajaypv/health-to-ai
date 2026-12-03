@@ -4,8 +4,14 @@ import type { AppData } from '../data/health';
 import { SLEEP_TARGET, ZONES, recoveryAdvice, recoveryLabel, sleepLabel } from '../data/insights';
 import type { WorkoutDetail } from '../data/insights';
 import { fmtDistance, fmtMinutes } from '../data/metrics';
+import { statusOf, typicalRange } from '../data/baseline';
+import type { Range } from '../data/baseline';
+import type { InfoKey } from '../data/info';
+import { STATUS_TEXT, fmtVital } from '../data/vitals';
 import { cardHead } from './components';
 import { icon, workoutIcon } from './icons';
+import { infoButton } from './infoSheet';
+import { choice } from './sheet';
 import { spark } from './spark';
 
 const hm = (min: number) => fmtMinutes(Math.round(min));
@@ -31,7 +37,9 @@ export function sleepInsightCard(d: AppData): HTMLElement | null {
   if (!s) return null;
   const card = el('div', 'card wide');
   card.dataset.g = 'sleep';
-  card.append(cardHead(icon('moon'), 'Sleep score · estimated'));
+  const sh = cardHead(icon('moon'), 'Sleep score · estimated');
+  sh.append(infoButton('sleepScore'));
+  card.append(sh);
   const label = sleepLabel(s.score);
   card.append(el('span', `value ${scoreClass(label === 'Good' ? 'good' : label === 'Fair' ? 'mid' : 'low')}`, label, el('small', undefined, `${s.score} / 100`)));
   card.append(parts(s.parts.map((p) => ({ name: p.name, text: p.text, pct: (p.points / p.of) * 100 }))));
@@ -51,7 +59,9 @@ function recoveryCard(d: AppData): HTMLElement | null {
   const label = recoveryLabel(r.score);
   const card = el('div', 'card wide');
   card.dataset.g = 'today';
-  card.append(cardHead(icon('battery'), 'Recovery · estimated'));
+  const rh = cardHead(icon('battery'), 'Recovery · estimated');
+  rh.append(infoButton('recovery'));
+  card.append(rh);
   card.append(el('span', `value ${scoreClass(label === 'Good' ? 'good' : label === 'Moderate' ? 'mid' : 'low')}`, label, el('small', undefined, `${r.score} / 100`)));
   card.append(el('span', 'sub', recoveryAdvice(r.score)));
   return card;
@@ -67,34 +77,51 @@ export function recoveryDetail(d: AppData): HTMLElement | null {
 }
 
 // ---------- 30-day trends ----------
+const rangeSub = (last: number, r: Range | null, unit: string, digits = 0) =>
+  r ? `${STATUS_TEXT[statusOf(last, r)]}, usual ${fmtVital(r.lo, digits)} to ${fmtVital(r.hi, digits)} ${unit}` : 'Still learning your usual range';
+
 export function trendCards(d: AppData): HTMLElement[] {
   const t = d.insights?.trends;
   if (!t) return [];
   const out: HTMLElement[] = [];
-  const card = (slug: string, ic: Parameters<typeof icon>[0], title: string, value: string, sub: string, values: (number | null)[], label: string) => {
+  const card = (slug: string, ic: Parameters<typeof icon>[0], title: string, value: string, sub: string, values: (number | null)[], label: string, info?: InfoKey) => {
+    const band = typicalRange(values);
     const c = el('div', 'card wide trend');
     c.dataset.g = slug;
-    c.append(cardHead(icon(ic), title), el('span', 'value', value), el('span', 'sub', sub), spark(values, label));
+    const head = cardHead(icon(ic), title);
+    if (info) head.append(infoButton(info));
+    const plot = el('div', 'trend-plot');
+    const paint = (n: number) => plot.replaceChildren(spark(values.slice(-n), `${label}, last ${n} days`, band));
+    paint(30);
+    const seg = choice<'7' | '14' | '30'>([['7', '7 days'], ['14', '14 days'], ['30', '30 days']], '30', (v) => paint(Number(v)));
+    seg.classList.add('trend-seg');
+    c.append(head, el('span', 'value', value), el('span', 'sub', sub), plot, seg);
+    if (band) c.append(el('span', 'src', 'The shaded band is your usual range.'));
     out.push(c);
   };
 
   if (t.restingLatest !== null) {
     const diff = t.restingBaseline !== null ? Math.round(t.restingLatest - t.restingBaseline) : null;
-    card('heart', 'heart', 'Resting heart rate, 30 days', `${Math.round(t.restingLatest)} bpm`,
+    card('heart', 'heart', 'Resting heart rate', `${Math.round(t.restingLatest)} bpm`,
       diff === null ? 'Not enough earlier days to compare yet' : `${diff === 0 ? 'Same as' : `${Math.abs(diff)} bpm ${diff > 0 ? 'above' : 'below'}`} your usual ${Math.round(t.restingBaseline!)} bpm`,
-      t.resting, 'Resting heart rate over the last 30 days');
+      t.resting, 'Resting heart rate', 'resting');
   }
+  const last = (a: (number | null)[]) => { const v = a.filter((x): x is number => x !== null); return v.length ? v[v.length - 1] : null; };
+  const hrv = last(t.hrv);
+  if (hrv !== null) card('heart', 'trend', 'Heart rate variability', `${Math.round(hrv)} ms`, rangeSub(hrv, typicalRange(t.hrv), 'ms'), t.hrv, 'Heart rate variability', 'hrv');
+  const br = last(t.breathing);
+  if (br !== null) card('sleep', 'wind', 'Breathing rate', `${fmtVital(br, 1)} /min`, rangeSub(br, typicalRange(t.breathing), '/min', 1), t.breathing, 'Breathing rate', 'breathing');
   const sleeps = t.sleep.filter((v): v is number => v !== null);
   if (sleeps.length) {
     const avg = sleeps.reduce((a, b) => a + b, 0) / sleeps.length;
-    card('sleep', 'moon', 'Sleep, 30 days', `${hm(avg)} a night`, `average over ${sleeps.length} nights with data`, t.sleep, 'Time asleep each night over the last 30 days');
+    card('sleep', 'moon', 'Sleep', `${hm(avg)} a night`, `average over ${sleeps.length} nights with data`, t.sleep, 'Time asleep each night');
   }
   const kg = t.weight.filter((v): v is number => v !== null);
   if (kg.length) {
     const change = kg.length > 1 ? kg[kg.length - 1] - kg[0] : null;
-    card('body', 'scale', 'Weight, 30 days', `${Math.round(kg[kg.length - 1] * 10) / 10} kg`,
-      change === null ? 'One reading in the last 30 days' : `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(Math.round(change * 10) / 10)} kg since ${kg.length > 1 ? 'the first reading' : ''}`.trim(),
-      t.weight, 'Weight over the last 30 days');
+    card('body', 'scale', 'Weight', `${Math.round(kg[kg.length - 1] * 10) / 10} kg`,
+      change === null ? 'One reading in the last 30 days' : `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(Math.round(change * 10) / 10)} kg since the first reading`,
+      t.weight, 'Weight');
   }
   return out;
 }
