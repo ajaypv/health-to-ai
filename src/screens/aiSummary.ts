@@ -4,7 +4,7 @@
  */
 import { haptics } from '../core/haptics';
 import { app } from '../core/store';
-import { toast } from '../core/ui';
+import { requestRefresh, toast } from '../core/ui';
 import { DEMO, el, errText } from '../core/util';
 import { apiKey } from '../data/gemini';
 import type { AppData } from '../data/health';
@@ -14,7 +14,6 @@ import { cachedSummary, clearSummary, makeSummary } from '../data/summary';
 import type { Insight, Stored } from '../data/summary';
 import { svg } from '../ui/icons';
 import { pop } from '../ui/motion';
-import { makeSheet } from '../ui/sheet';
 import { aiCharts } from './aiCharts';
 import { bodyState, paintBody } from './bodyView';
 
@@ -167,10 +166,22 @@ export function aiHomeCard(d: AppData, onArea: (id: RegionId) => void): HTMLElem
   return card;
 }
 
-export function openSummarySheet() {
+/** A full-screen page for the summary: its own top bar with a close button, and the whole day to scroll. */
+export function openSummarySheet(onArea?: (id: RegionId) => void) {
   const d = app.data;
   if (!d) { toast('Connect your health data first.'); return; }
-  const s = makeSheet('AI summary of today');
-  s.body.append(aiPanel(d, { auto: !!apiKey.get() || DEMO, onArea: () => { s.close(); } }));
-  s.open();
+  const dlg = el('dialog', 'page');
+  dlg.setAttribute('aria-label', 'AI summary of today');
+  const x = el('button', 'icon-btn');
+  x.type = 'button';
+  x.setAttribute('aria-label', 'Close summary');
+  x.append(svg('close'));
+  x.addEventListener('click', () => { haptics.tap(); dlg.close(); });
+  const bar = el('header', 'page-bar', undefined, el('h2', undefined, 'Today’s summary'), x);
+  const main = el('div', 'page-body', undefined, aiPanel(d, { auto: !!apiKey.get() || DEMO, onArea: (id) => { dlg.close(); onArea?.(id); } }));
+  dlg.append(bar, main);
+  // The Home brief shows the latest summary, so redraw it once the page is closed. Nothing reads from a closed page: drop it.
+  dlg.addEventListener('close', () => { dlg.remove(); requestRefresh(); });
+  document.body.append(dlg);
+  dlg.showModal();
 }

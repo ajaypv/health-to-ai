@@ -13,7 +13,7 @@ import { countUp } from '../ui/motion';
 
 const r0 = (n: number) => Math.round(n).toLocaleString();
 
-function ring(pct: number, size: number, stroke: number, over: boolean, tone: string): { box: HTMLElement; centre: HTMLElement } {
+export function ring(pct: number, size: number, stroke: number, over: boolean, tone: string): { box: HTMLElement; centre: HTMLElement } {
   const r = (size - stroke) / 2;
   const C = 2 * Math.PI * r;
   const box = el('div', 'nring');
