@@ -38,6 +38,24 @@ function settings(d: AppData | null): HTMLElement {
   return section('settings', 'Settings', ...kids);
 }
 
+/** Shortcuts to the sections of this long page. */
+function jumpBar(): HTMLElement {
+  const bar = el('div', 'jump');
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', 'Jump to a section');
+  for (const [label, title] of [['Medicines', 'Medicines'], ['Food', 'Food'], ['Places', 'Places'], ['Settings', 'Settings']] as const) {
+    const b = el('button', undefined, label);
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      haptics.select();
+      const h = [...bar.closest('[data-screen]')!.querySelectorAll('h3')].find((x) => (x.textContent ?? '').startsWith(title));
+      h?.closest('.group')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+    bar.append(b);
+  }
+  return bar;
+}
+
 export function renderMore(d: AppData | null): Node[] {
-  return [recordsNode(), foodNode(), placesNode(), settings(d)];
+  return [jumpBar(), recordsNode(), foodNode(), placesNode(), settings(d)];
 }

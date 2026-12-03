@@ -106,3 +106,23 @@ export function aiCharts(d: AppData): HTMLElement | null {
 
   return wrap.childElementCount ? wrap : null;
 }
+
+/** Steps for the last seven days, as columns against the goal. */
+export function stepsWeekChart(): HTMLElement | null {
+  const w = currentWalking();
+  const goal = stepGoal();
+  const week = w?.days.slice(-7).map((x) => ({ day: x.date.toLocaleDateString([], { weekday: 'narrow' }), v: x.steps }));
+  return week ? columns('Steps, 7 days', week, goal, r0, (v) => (v >= goal ? 'good' : v >= goal * 0.6 ? 'warn' : 'bad')) : null;
+}
+
+/** Time asleep for the last nights (the longest session of each morning), as columns against 7 h 30 m. */
+export function sleepNightsChart(d: AppData): HTMLElement | null {
+  const byDay = new Map<string, { end: Date; m: number }>();
+  for (const s of d.sleep) {
+    const k = dayKey(s.end);
+    const have = byDay.get(k);
+    if (!have || s.asleepMinutes > have.m) byDay.set(k, { end: new Date(s.end), m: s.asleepMinutes });
+  }
+  const nights = [...byDay.values()].sort((a, b) => a.end.getTime() - b.end.getTime()).slice(-7);
+  return columns('Time asleep, last nights', nights.map((n) => ({ day: n.end.toLocaleDateString([], { weekday: 'narrow' }), v: n.m })), 450, (v) => fmtMinutes(v), (v) => (v >= 420 ? 'good' : v >= 300 ? 'warn' : 'bad'));
+}

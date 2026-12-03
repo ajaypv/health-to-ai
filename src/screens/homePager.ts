@@ -42,19 +42,12 @@ function stepsOn(d: AppData, day: Date): number | null {
 }
 
 // ---------- header ----------
-export function homeHeader(): HTMLElement {
+export function streakChip(): HTMLElement {
   const n = streak();
   const chip = el('div', 'hm-streak', undefined, svg('flame'), el('b', undefined, String(n)));
   chip.setAttribute('role', 'img');
   chip.setAttribute('aria-label', n === 1 ? '1 day of meals logged in a row' : `${n} days of meals logged in a row`);
-  const refresh = el('button', 'icon-btn hm-refresh');
-  refresh.type = 'button';
-  refresh.setAttribute('aria-label', 'Refresh');
-  refresh.append(svg('refresh'));
-  refresh.addEventListener('click', () => { haptics.tap(); document.getElementById('refresh')?.click(); });
-  return el('header', 'hm-head', undefined,
-    el('div', 'hm-brand', undefined, el('span', 'hm-logo', undefined, svg('pulse')), el('span', 'hm-title', 'Health to AI')),
-    el('div', 'hm-right', undefined, chip, refresh));
+  return chip;
 }
 
 // ---------- the strip of days ----------
@@ -97,9 +90,9 @@ export function weekStrip(d: AppData): HTMLElement {
 }
 
 // ---------- the three pages ----------
-const ico = (name: IconName) => el('span', 'pc-ico', undefined, svg(name));
+export const ico = (name: IconName) => el('span', 'pc-ico', undefined, svg(name));
 
-function mini(value: string, label: string, pct: number, tone: string, icon: IconName, over = false): HTMLElement {
+export function mini(value: string, label: string, pct: number, tone: string, icon: IconName, over = false): HTMLElement {
   const r = ring(pct, 62, 6, over, tone);
   r.centre.append(svg(icon));
   return el('div', 'pc small', undefined, el('b', undefined, value), el('span', 'pc-label', label), r.box);

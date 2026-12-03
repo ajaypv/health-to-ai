@@ -3,6 +3,7 @@ import type { AppData } from '../data/health';
 import { fmtMinutes } from '../data/metrics';
 import { lastSleepCard, note, section, sleepList } from '../ui/components';
 import { sleepInsightCard } from '../ui/insights';
+import { sleepHero } from './sectionHeroes';
 
 export function renderSleep(d: AppData): Node[] {
   const card = lastSleepCard(d.sleep);
@@ -15,5 +16,6 @@ export function renderSleep(d: AppData): Node[] {
     const avg = d.sleep.reduce((a, s) => a + s.asleepMinutes, 0) / d.sleep.length;
     kids.push(el('p', 'sub', `Average ${fmtMinutes(avg)} over ${d.sleep.length} sessions`), sleepList(d.sleep));
   }
-  return [section('sleep', 'Sleep', ...kids)];
+  const hero = sleepHero(d);
+  return [...(hero ? [hero] : []), section('sleep', 'Last night in detail', ...kids)];
 }

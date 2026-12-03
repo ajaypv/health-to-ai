@@ -7,7 +7,7 @@ import { LEVELS, levelOf } from '../data/stress';
 import { spo2Level } from '../data/spo2';
 import { requestRefresh } from '../core/ui';
 import { dayBrief, homeTools, moreDetails } from './dayBrief';
-import { dayPager, homeHeader, mealList, weekStrip } from './homePager';
+import { dayPager, mealList, weekStrip } from './homePager';
 import { nutritionCard } from './nutritionRings';
 import { getBodyViewer } from '../ui/bodyViewer';
 import { bars, lastSleepCard, linkTo, metricCard, note, section } from '../ui/components';
@@ -33,7 +33,7 @@ export function renderToday(d: AppData): Node[] {
     bodyUi.selected = id;
     document.querySelector('.home-hero')?.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   });
-  nodes.push(homeHeader(), weekStrip(d), dayPager(d), briefRow, mealList(), homeHero(d));
+  nodes.push(weekStrip(d), dayPager(d), briefRow, mealList(), homeHero(d));
   const more: Node[] = [homeTools(), nutritionCard(requestRefresh)];
 
   const grid = el('div', 'grid');

@@ -75,6 +75,7 @@ export function aiPanel(d: AppData, opts: PanelOptions = {}): HTMLElement {
       busy = false;
       paintBody(bodyState(app.data ?? d));
       paint(s, 'done');
+      requestRefresh();
     } catch (e) {
       busy = false;
       paint(null, 'idle', errText(e));

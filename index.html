@@ -92,6 +92,7 @@
           <p id="status" class="status" data-state="busy" role="status"><i></i><span>Starting…</span></p>
         </div>
         <div class="actions">
+          <span id="streakSlot"></span>
           <button id="refresh" class="icon-btn" aria-label="Refresh" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" /></svg>
           </button>
@@ -101,6 +102,8 @@
           </button>
         </div>
       </header>
+
+      <nav id="tabs" class="tabs" aria-label="Sections" hidden></nav>
 
       <div class="sticky" id="rangeWrap" hidden>
         <div id="range" class="seg" role="group" aria-label="Time range">
@@ -131,11 +134,12 @@
         <section class="screen" data-screen="heart" hidden></section>
         <section class="screen" data-screen="sleep" hidden></section>
         <section class="screen" data-screen="activity" hidden></section>
+        <section class="screen" data-screen="ai" hidden></section>
         <section class="screen" data-screen="more" hidden></section>
       </main>
     </div>
 
-    <nav id="tabs" class="tabs" aria-label="Sections" hidden></nav>
+    <nav id="tabsBottom" class="tabs tabs-bottom" aria-label="Sections, bottom bar" hidden></nav>
 
     <dialog id="sheet" class="sheet" aria-labelledby="sheetTitle">
       <div class="sheet-body">

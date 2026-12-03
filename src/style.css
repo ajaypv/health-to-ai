@@ -804,7 +804,7 @@ body {
 .card, .hero, .list, .note, .onboard, .act-card { border: 0; box-shadow: var(--shadow); }
 .card .list { box-shadow: none; }
 .group > h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
-body[data-tab='today'] .top, body[data-tab='today'] #rangeWrap { display: none !important; }
+body[data-tab='today'] #rangeWrap, body[data-tab='more'] #rangeWrap { display: none !important; }
 
 /* header and day strip */
 .hm-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 0 10px; }
@@ -913,3 +913,68 @@ body[data-tab='today'] .top, body[data-tab='today'] #rangeWrap { display: none !
 .fab { right: 16px; bottom: calc(var(--safe-bottom) + 14px); width: 60px; height: 60px; box-shadow: 0 8px 20px rgba(21, 21, 28, 0.3); }
 @media (min-width: 600px) { .tabs { left: calc(50% - 268px); } .fab { right: calc(50% - 264px); } }
 .pc.steps .num { display: inline; }
+
+/* =====================================================================================================================
+   Navigation in the header: a pill of icons under the title, sticky while the page scrolls. No bottom bar.
+   ===================================================================================================================== */
+:root { --tabbar: 64px; }
+body[data-tab='today'] .top { display: flex !important; }
+.top { align-items: center; padding-top: 14px; }
+.top .eyebrow { display: none; }
+#title { margin: 0; font-size: 1.6rem; letter-spacing: -0.035em; }
+.status { margin: 2px 0 0; font-size: 0.72rem; }
+.top .actions { display: flex; align-items: center; gap: 8px; }
+#copy { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; }
+#copy span { display: none; }
+#refresh { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); }
+
+.tabs { position: sticky; top: calc(var(--safe-top) + 4px); left: auto; right: auto; bottom: auto; z-index: 20; width: auto; max-width: none; margin: 10px 0 14px; padding: 5px; border: 0; border-radius: 99px; background: var(--surface); box-shadow: 0 4px 18px rgba(21, 21, 28, 0.1), 0 0 0 1px var(--line); }
+.tab-pill { top: 5px; left: 5px; width: calc((100% - 10px) / var(--tabs, 5)); height: calc(100% - 10px); }
+.tab-pill::after { border-radius: 99px; background: color-mix(in srgb, var(--text) 10%, transparent); }
+.tab { min-height: 46px; }
+.tab svg { width: 24px; height: 24px; }
+.tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tab[aria-current='page'] svg { transform: none; stroke-width: 2.4; }
+.sticky { position: static; padding: 0 0 12px; margin: 0; background: none; }
+.fab { bottom: calc(var(--safe-bottom) + 18px); }
+.group, .hero-stack { scroll-margin-top: 86px; }
+
+/* section pages open with the same cards as Home */
+.hero-stack { display: grid; gap: 12px; margin-bottom: 8px; }
+.pc.chart { padding: 16px; }
+.pc.chart .cc-plot { height: 72px; }
+.pc.big .pc-sub { color: var(--muted); font-size: 0.84rem; font-weight: 600; }
+.jump { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 4px; padding: 2px 16px; }
+.jump::-webkit-scrollbar { display: none; }
+.jump button { flex: none; min-height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--surface); box-shadow: var(--shadow); color: var(--text); font-weight: 700; font-size: 0.88rem; }
+body[data-tab='today'] .status:not([data-state='err']) { display: none; }
+body:not([data-tab='today']) #streakSlot { display: none; }
+.cc-plot, .cc-days { justify-content: flex-start; } .cc-col, .cc-days span { flex: 0 0 calc((100% - 36px) / 7); max-width: none; }
+
+/* =====================================================================================================================
+   Two navigation bars: icons in the header, and the labelled bar at the bottom. The add button floats above the bottom bar.
+   ===================================================================================================================== */
+:root { --tabbar: 96px; }
+.tabs-bottom { position: fixed; top: auto; left: 12px; right: 12px; bottom: calc(var(--safe-bottom) + 12px); width: auto; max-width: 536px; margin: 0 auto; z-index: 21; border-radius: 30px; padding: 6px; }
+.tabs-bottom .tab { gap: 2px; min-height: 54px; }
+.tabs-bottom .tab svg { width: 22px; height: 22px; }
+.tabs-bottom .tab span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: 0.66rem; font-weight: 700; }
+.tabs-bottom .tab-pill { top: 6px; left: 6px; width: calc((100% - 12px) / var(--tabs, 5)); height: calc(100% - 12px); }
+.tabs-bottom .tab-pill::after { border-radius: 24px; }
+.fab { bottom: calc(var(--safe-bottom) + 88px); }
+@media (min-width: 600px) { .tabs-bottom { left: 12px; right: 12px; } }
+.tabs-bottom[hidden], .tabs[hidden] { display: none; }
+
+/* the AI page */
+.ai-hero { display: grid; gap: 10px; padding: 20px; border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); margin-bottom: 12px; }
+.ai-hero h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; }
+.ai-hero p { margin: 0; color: var(--muted); font-weight: 500; line-height: 1.4; }
+.ai-ask { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 16px 0 8px; border: 0; border-radius: 99px; background: var(--surface-2); color: var(--muted); font-weight: 600; font-size: 0.98rem; text-align: left; }
+.ai-ask > span:nth-child(2) { flex: 1; }
+.ai-ask-ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.ai-ask svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ai-asks { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-asks button { min-height: 40px; padding: 8px 14px; border: 0; border-radius: 99px; background: var(--surface); box-shadow: var(--shadow); color: var(--text); font-weight: 600; font-size: 0.88rem; text-align: left; }
+.ai-read { padding: 18px; }
+.screen[data-screen='ai'] .add-grid { margin-bottom: 4px; }
+body[data-tab='ai'] #rangeWrap { display: none !important; }

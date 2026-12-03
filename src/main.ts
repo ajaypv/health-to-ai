@@ -9,6 +9,7 @@ import { Health, READ_TYPES, fetchAll } from './data/health';
 import { loadWalking } from './data/walking';
 import { loadWeek } from './data/week';
 import { renderActivity } from './screens/activity';
+import { renderAI } from './screens/aiScreen';
 import { initFood } from './screens/foodView';
 import { renderHeart } from './screens/heart';
 import { renderMore } from './screens/more';
@@ -19,6 +20,7 @@ import { initReminders } from './core/reminders';
 import { renderSleep } from './screens/sleep';
 import { renderToday } from './screens/today';
 import { openAdd } from './sheets/addSheet';
+import { streakChip } from './screens/homePager';
 import { makeChatButton } from './sheets/chatSheet';
 import { makeExport, openCopySheet } from './sheets/copySheet';
 import { svg } from './ui/icons';
@@ -30,6 +32,7 @@ const TABS: { id: TabId; label: string; icon: IconName }[] = [
   { id: 'heart', label: 'Heart', icon: 'pulse' },
   { id: 'sleep', label: 'Sleep', icon: 'moon' },
   { id: 'activity', label: 'Activity', icon: 'activity' },
+  { id: 'ai', label: 'AI', icon: 'sparkles' },
   { id: 'more', label: 'More', icon: 'more' },
 ];
 
@@ -47,6 +50,8 @@ const splash = createLaunchSplash($<HTMLDialogElement>('launch-splash'));
 
 const screens = Object.fromEntries(TABS.map((t) => [t.id, document.querySelector<HTMLElement>(`[data-screen="${t.id}"]`)!])) as Record<TabId, HTMLElement>;
 const tabBar = $('tabs');
+const tabBarBottom = $('tabsBottom');
+const bars = [tabBar, tabBarBottom];
 const chatFab = makeChatButton(openAdd);
 const scrollAt: Partial<Record<TabId, number>> = {};
 let lastLoadedAt = 0;
@@ -54,27 +59,33 @@ let loading = false;
 
 // ---------- tabs ----------
 function buildTabs() {
-  tabBar.style.setProperty('--tabs', String(TABS.length));
-  tabBar.append(el('i', 'tab-pill'));
-  for (const t of TABS) {
-    const b = el('button', 'tab');
-    b.dataset.tab = t.id;
-    b.append(svg(t.icon), el('span', undefined, t.label));
-    b.addEventListener('click', () => setTab(t.id));
-    tabBar.append(b);
+  for (const bar of bars) {
+    bar.style.setProperty('--tabs', String(TABS.length));
+    bar.append(el('i', 'tab-pill'));
+    for (const t of TABS) {
+      const b = el('button', 'tab');
+      b.dataset.tab = t.id;
+      b.append(svg(t.icon), el('span', undefined, t.label));
+      b.title = t.label;
+      b.setAttribute('aria-label', t.label);
+      b.addEventListener('click', () => setTab(t.id));
+      bar.append(b);
+    }
   }
 }
 
 function paintTabs() {
   const idx = TABS.findIndex((t) => t.id === app.tab);
-  tabBar.style.setProperty('--tab-i', String(idx));
   document.body.dataset.tab = app.tab;
-  for (const b of tabBar.querySelectorAll<HTMLButtonElement>('.tab')) {
-    if (b.dataset.tab === app.tab) b.setAttribute('aria-current', 'page');
-    else b.removeAttribute('aria-current');
+  for (const bar of bars) {
+    bar.style.setProperty('--tab-i', String(idx));
+    for (const b of bar.querySelectorAll<HTMLButtonElement>('.tab')) {
+      if (b.dataset.tab === app.tab) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    }
   }
   for (const t of TABS) screens[t.id].hidden = t.id !== app.tab;
-  $('title').textContent = TABS[idx].label;
+  $('title').textContent = app.tab === 'today' ? 'Health to AI' : TABS[idx].label;
 }
 
 function setTab(id: TabId) {
@@ -91,7 +102,7 @@ function setTab(id: TabId) {
 
 // ---------- drawing ----------
 const RENDER: Record<Exclude<TabId, 'more'>, (d: NonNullable<typeof app.data>) => Node[]> = {
-  today: renderToday, heart: renderHeart, sleep: renderSleep, activity: renderActivity,
+  today: renderToday, heart: renderHeart, sleep: renderSleep, activity: renderActivity, ai: renderAI,
 };
 
 function renderScreen(id: TabId, animate = false) {
@@ -99,6 +110,7 @@ function renderScreen(id: TabId, animate = false) {
   const d = app.data;
   const nodes = id === 'more' ? renderMore(d) : d ? RENDER[id](d) : [];
   host.replaceChildren(...nodes);
+  if (id === 'today') $('streakSlot').replaceChildren(streakChip());
   if (!animate) return;
   nodes.forEach((n, i) => { if (n instanceof HTMLElement) n.style.setProperty('--i', String(i)); });
   host.classList.remove('rise');
@@ -144,6 +156,7 @@ async function afterAuth(readAuthorized: HealthDataType[]) {
   show($('rangeWrap'), ready);
   show($('refresh'), ready);
   show(tabBar, ready);
+  show(tabBarBottom, ready);
   show(chatFab, ready);
   show($('content'), ready);
   splash.ready();

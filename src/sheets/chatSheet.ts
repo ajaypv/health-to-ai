@@ -56,7 +56,7 @@ const HEADING: Record<Action['type'], string> = { log_meal: 'Log a meal', add_me
 
 export type ChatStart = 'type' | 'meal' | 'doc';
 
-export function openChat(start: ChatStart = 'type') {
+export function openChat(start: ChatStart = 'type', question = '') {
   const s = makeSheet('Ask or log');
   const history: Turn[] = [];
   let doc: DocState | null = null;
@@ -359,6 +359,7 @@ export function openChat(start: ChatStart = 'type') {
   s.open();
   if (start === 'meal') cam.f.click();
   else if (start === 'doc') gal.f.click();
+  else if (question) void ask(question);
   else setTimeout(() => input.focus(), 350);
 }
 
