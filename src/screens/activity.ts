@@ -18,7 +18,7 @@ export function renderActivity(d: AppData): Node[] {
   for (const g of GROUPS_HERE) {
     const rs = d.withData.filter((r) => r.group === g);
     if (!rs.length) continue;
-    const grid = el('div', 'grid');
+    const grid = el('div', 'cards');
     for (const r of rs) grid.append(metricCard(r, metricById.get(r.id)!, d.days, d.now));
     nodes.push(section(GROUP_SLUG[g], g, grid));
   }

@@ -107,7 +107,6 @@ button:focus-visible, [role='button']:focus-visible, [role='link']:focus-visible
 @keyframes pulse { 50% { opacity: 0.25; } }
 
 /* range switch */
-.sticky { position: sticky; top: 0; z-index: 5; padding: 12px 0 10px; margin-top: 4px; background: linear-gradient(var(--bg) 78%, transparent); }
 .seg { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--surface-2); }
 .seg button { flex: 1; min-height: 40px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.9rem; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
 .seg button[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
@@ -136,7 +135,7 @@ button:focus-visible, [role='button']:focus-visible, [role='link']:focus-visible
 .group > h3 { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
 .group > h3::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .card { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 14px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow); transition: transform 0.2s var(--ease-out); }
 .card.wide { grid-column: 1 / -1; }
 .card[data-go] { cursor: pointer; }
@@ -467,7 +466,6 @@ h1 { font-size: 1.9rem; letter-spacing: -0.03em; }
 .group > h3::before { width: 8px; height: 8px; border-radius: 2px; }
 .icon-btn { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); box-shadow: none; }
 .pill-btn { border-radius: var(--r-md); box-shadow: none; }
-.sticky { top: var(--safe-top); background: var(--bg); padding: 10px 0; margin-top: 0; }
 .seg { background: var(--surface-2); border-radius: var(--r-md); }
 .seg button { border-radius: 6px; }
 .seg button[aria-pressed='true'] { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
@@ -935,7 +933,6 @@ body[data-tab='today'] .top { display: flex !important; }
 .tab svg { width: 24px; height: 24px; }
 .tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tab[aria-current='page'] svg { transform: none; stroke-width: 2.4; }
-.sticky { position: static; padding: 0 0 12px; margin: 0; background: none; }
 .fab { bottom: calc(var(--safe-bottom) + 18px); }
 .group, .hero-stack { scroll-margin-top: 86px; }
 

@@ -1,0 +1,58 @@
+/*
+ * Tailwind v4 entry. While screens are still being ported, the old stylesheet lives in its own `legacy` layer, below
+ * `utilities`: every Tailwind class beats an old rule no matter how specific the old selector is, so a ported component
+ * is never restyled by leftovers. Tailwind's preflight reset is left out for now because it would change the old screens;
+ * ported components reset what they need through the primitives in src/app/ui.tsx.
+ * When the last old screen is gone: delete style.css and swap the partial imports for `@import 'tailwindcss';`.
+ */
+@layer theme, base, legacy, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import './style.css' layer(legacy);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* The reset every ported button starts from. It sits in `components`, below utilities, so `bg-accent` and friends always win. */
+@layer components {
+  .btn {
+    cursor: pointer;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    transition: transform 0.15s var(--ease-out);
+  }
+  .btn:active { transform: scale(0.95); }
+}
+
+/* The design tokens live in style.css as CSS variables (they flip in dark mode). Tailwind reads them through these names. */
+@theme inline {
+  --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: var(--serif, 'Newsreader', Georgia, serif);
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+
+  --color-heart: var(--heart);
+  --color-sleep: var(--sleep);
+  --color-activity: var(--activity);
+  --color-nutrition: var(--nutrition);
+  --color-body: var(--body);
+  --color-food: var(--food);
+  --color-places: var(--places);
+  --color-good: var(--good, #2e9d6b);
+  --color-warn: var(--warn, #d9730d);
+  --color-bad: var(--bad, #e03e3e);
+
+  --radius-card: var(--r-card);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+
+  --shadow-card: var(--shadow);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}

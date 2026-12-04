@@ -18,7 +18,7 @@ export function renderHeart(d: AppData): Node[] {
       ? `Health Connect has not been told this app may read: ${notAllowed.map((m) => m.label).join(', ')}.`
       : 'Allowed, but no heart data in this range. Make sure your watch app is writing heart rate to Health Connect, or try 7 or 30 days.')];
   }
-  const grid = el('div', 'grid');
+  const grid = el('div', 'cards');
   const stress = stressCard(d);
   if (stress) grid.append(stress);
   const spo2 = spo2Card(d);

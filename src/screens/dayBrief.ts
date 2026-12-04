@@ -3,6 +3,7 @@
  * numbers that matter (steps, calories, sleep) as rings, with the vitals underneath. Everything else lives under "More details".
  */
 import { haptics } from '../core/haptics';
+import { statusStore } from '../core/ui';
 import { DEMO, dayKey, el } from '../core/util';
 import { cachedSummary } from '../data/summary';
 import { apiKey } from '../data/gemini';
@@ -54,7 +55,7 @@ export function homeTools(): HTMLElement {
   const seg = el('div', 'seg');
   seg.setAttribute('role', 'group');
   seg.setAttribute('aria-label', 'Time range for the details below');
-  const real = [...document.querySelectorAll<HTMLButtonElement>('#range button')];
+  const real = [...document.querySelectorAll<HTMLButtonElement>('[data-role="range"] button')];
   for (const r of real) {
     const b = el('button', undefined, r.textContent ?? '');
     b.type = 'button';
@@ -64,8 +65,8 @@ export function homeTools(): HTMLElement {
   }
   const copy = el('button', 'secondary', 'Copy my data for AI');
   copy.type = 'button';
-  copy.addEventListener('click', () => { haptics.tap(); document.getElementById('copy')?.click(); });
-  box.append(seg, copy, el('p', 'sub', document.getElementById('status')?.textContent ?? ''));
+  copy.addEventListener('click', () => { haptics.tap(); document.querySelector<HTMLElement>('[data-role="copy"]')?.click(); });
+  box.append(seg, copy, el('p', 'sub', statusStore.get().message));
   return box;
 }
 

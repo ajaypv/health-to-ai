@@ -36,7 +36,7 @@ const HIGHLIGHTS: HealthDataType[] = ['heartRate', 'restingHeartRate', 'heartRat
 function buildMore(d: AppData): Node | null {
   const more: Node[] = [homeTools(), nutritionCard(requestRefresh)];
 
-  const grid = el('div', 'grid');
+  const grid = el('div', 'cards');
   const dose = doseStrip();
   if (dose) grid.append(dose);
   const sleep = lastSleepCard(d.sleep, true);
@@ -56,7 +56,7 @@ function buildMore(d: AppData): Node | null {
   if (grid.childElementCount) more.push(section('today', 'Highlights', grid));
   const trends = trendCards(d);
   if (trends.length) {
-    const tg = el('div', 'grid');
+    const tg = el('div', 'cards');
     tg.append(...trends);
     more.push(section('today', '30-day trends', tg));
   }
