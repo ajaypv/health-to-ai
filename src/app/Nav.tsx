@@ -48,10 +48,9 @@ function Bar({ items, current, labels, className, ariaLabel }: {
         <Button
           key={id}
           tap={false}
-          title={label}
           aria-label={label}
           aria-current={i === current ? 'page' : undefined}
-          onClick={() => { if (id === app.tab) window.scrollTo({ top: 0, behavior: 'smooth' }); else setTab(id); }}
+          onPress={() => { if (id === app.tab) window.scrollTo({ top: 0, behavior: 'smooth' }); else setTab(id); }}
           className={cx('relative grid place-items-center text-muted aria-[current=page]:text-ink', labels ? 'min-h-[54px] content-center gap-0.5' : 'min-h-[46px]')}
         >
           <Icon aria-hidden="true" className={cx(labels ? 'size-[22px]' : 'size-6', 'transition-transform duration-300 ease-out')} strokeWidth={i === current ? 2.5 : 2} />
@@ -90,7 +89,7 @@ export function AddButton({ onAdd }: { onAdd: () => void }) {
   return (
     <Button
       aria-label="Add"
-      onClick={onAdd}
+      onPress={onAdd}
       className="fixed right-4 bottom-[calc(var(--safe-bottom)+15px)] z-[22] grid size-[60px] place-items-center rounded-full bg-accent text-on-accent shadow-[0_8px_20px_rgba(21,21,28,0.3)] min-[600px]:right-[calc(50%-264px)]"
     >
       <Plus aria-hidden="true" className="size-6" strokeWidth={2.4} />

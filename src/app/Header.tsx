@@ -37,14 +37,13 @@ export function Header() {
       {app.ready ? (
         <div className="flex items-center gap-2">
           {onToday ? <LegacyNode make={streakChip} onRefresh /> : null}
-          <IconButton label="Refresh" onClick={guard(loadAll)}>
+          <IconButton label="Refresh" onPress={guard(loadAll)}>
             <RefreshCw aria-hidden="true" className={cx('size-[22px]', status.state === 'busy' && 'animate-spin')} />
           </IconButton>
           <Button
             data-role="copy"
             aria-label="Copy for AI"
-            title="Copy for AI"
-            onClick={openCopySheet}
+            onPress={openCopySheet}
             className="grid size-11 place-items-center rounded-full bg-accent text-on-accent shadow-card"
           >
             <Copy aria-hidden="true" className="size-5" />

@@ -24,7 +24,7 @@ export function Onboarding() {
           </li>
         ))}
       </ul>
-      <Button onClick={guard(connect)} className="min-h-[52px] w-full rounded-md bg-accent text-base font-extrabold text-on-accent">
+      <Button onPress={guard(connect)} className="min-h-[52px] w-full rounded-md bg-accent text-base font-extrabold text-on-accent">
         Connect Health Connect
       </Button>
     </section>

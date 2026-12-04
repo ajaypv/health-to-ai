@@ -21,7 +21,6 @@
     color: inherit;
     transition: transform 0.15s var(--ease-out);
   }
-  .btn:active { transform: scale(0.95); }
 }
 
 /* The design tokens live in style.css as CSS variables (they flip in dark mode). Tailwind reads them through these names. */

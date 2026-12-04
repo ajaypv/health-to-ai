@@ -23,7 +23,7 @@ export function Toast() {
       <span>{t?.message}</span>
       {t?.action ? (
         <Button
-          onClick={() => { dismissToast(); t.action?.run(); }}
+          onPress={() => { dismissToast(); t.action?.run(); }}
           className="font-extrabold underline underline-offset-2"
         >
           {t.action.label}
